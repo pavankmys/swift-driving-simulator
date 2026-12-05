@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Swift RHD — Steering &amp; Judgment Simulator (India)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .app {
+    display: flex; flex-direction: column; height: 100dvh; width: 100vw;
+  }
+  /* Top Bar */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 6px 10px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+    .brand {
+      font-weight: 700; font-size: 13px; color: var(--accent); margin-right: 4px;
+      white-space: nowrap;
+    }
+    .role-switch {
+      display: flex; gap: 3px; background: #0f172a; padding: 2px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .role-btn {
+      padding: 5px 9px; font-size: 11px; border: none; border-radius: 7px; background: transparent; color: var(--muted);
+    }
+    .role-btn.active { background: var(--green); color: #052e16; }
+    .role-btn.tutor.active { background: #a855f7; color: #faf5ff; }
+    .coach.tutor-banner { background: #2e1065; border-color: #7e22ce; color: #f3e8ff; }
+    .controls.tutor-locked { opacity: 0.72; }
+  .modes {
+    display: flex; gap: 4px; flex-wrap: wrap; flex: 1;
+  }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:active { transform: scale(0.97); }
+  button.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  button.warn { border-color: var(--amber); color: var(--amber); }
+  button.danger { border-color: var(--red); color: var(--red); }
+  button.good { background: #14532d; border-color: var(--green); color: #bbf7d0; }
+
+  .toggles {
+    display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
+  }
+
+  /* Coach Banner */
+  .coach {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 12px; background: #172554; border-bottom: 1px solid #1e40af;
+    font-size: 12px; line-height: 1.3; min-height: 32px;
+  }
+  .coach.alert { background: #450a0a; border-color: #991b1b; color: #fecaca; }
+  .coach.success { background: #052e16; border-color: #166534; color: #bbf7d0; }
+  .coach-text { flex: 1; }
+  .metrics { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+  /* KA-41 ADTT Sub-Bar */
+  .ka41-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 5px 12px; background: #0b1220; border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .ka41-stage-btn {
+    padding: 4px 9px; font-size: 11px; border-radius: 7px;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+  }
+  .ka41-stage-btn.active { background: #0284c7; color: #f0f9ff; border-color: #38bdf8; }
+  .adtt-badge {
+    margin-left: auto; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    background: #1e293b; border: 1px solid #475569; color: #38bdf8;
+    white-space: nowrap;
+  }
+  .adtt-badge.pass { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+  .adtt-badge.fail { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+
+  /* Viewports */
+  .viewports {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: var(--border); min-height: 0; position: relative;
+  }
+  .vp-box {
+    position: relative; background: #0b1120; overflow: hidden; min-height: 0;
+  }
+  .vp-box canvas {
+    width: 100%; height: 100%; display: block;
+  }
+  .vp-label {
+    position: absolute; top: 6px; left: 8px;
+    background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    pointer-events: none;
+  }
+  .vp-sub {
+    position: absolute; bottom: 6px; left: 8px;
+    background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Controls Deck */
+  .controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; background: var(--panel-2); border-top: 1px solid var(--border);
+    min-height: 138px;
+  }
+  .ctrl-left, .ctrl-right {
+    display: flex; flex-direction: column; gap: 6px; min-width: 120px;
+  }
+  .ctrl-row { display: flex; gap: 6px; align-items: center; }
+  .pedal {
+    padding: 14px 16px; font-size: 14px; font-weight: 700; border-radius: 12px;
+    background: #1e293b; border: 2px solid var(--accent); color: var(--accent);
+    text-align: center; min-width: 105px;
+  }
+  .pedal.pressed { background: var(--accent); color: #082f49; }
+
+  .wheel-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .wheel-stage {
+    position: relative; width: 108px; height: 108px;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none; cursor: grab;
+  }
+  .wheel-stage:active { cursor: grabbing; }
+  .wheel-svg {
+    width: 104px; height: 104px;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+    pointer-events: none;
+  }
+  .steer-readout {
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    color: var(--text); text-align: center;
+  }
+  .steer-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steer-meter {
+    position: relative; width: 196px; height: 14px; background: #0f172a;
+    border: 1px solid var(--border); border-radius: 7px; overflow: hidden;
+  }
+  .steer-meter-center {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #64748b; transform: translateX(-50%); z-index: 2;
+  }
+  .steer-meter-fill {
+    position: absolute; top: 1px; bottom: 1px; background: var(--accent); border-radius: 4px; z-index: 1;
+  }
+  .steer-meter-target {
+    position: absolute; top: 0; bottom: 0; width: 4px; background: #22c55e; transform: translateX(-50%); z-index: 3; display: none;
+  }
+  .steer-ticks {
+    display: flex; justify-content: space-between; width: 196px; font-size: 9px; color: var(--muted);
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+
+  /* Responsive for Portrait Phones */
+  @media (max-width: 760px) {
+    .viewports { grid-template-columns: 1fr; grid-template-rows: 1.15fr 0.85fr; }
+    .controls { padding: 6px 8px; min-height: 124px; gap: 6px; }
+    .ctrl-left, .ctrl-right { min-width: 90px; }
+    .wheel-stage { width: 92px; height: 92px; }
+    .wheel-svg { width: 88px; height: 88px; }
+    .pedal { padding: 11px 10px; font-size: 13px; min-width: 84px; }
+    button { padding: 5px 8px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">SWIFT RHD</div>
+    <div class="role-switch" title="Switch between automated Tutor demo and manual Driver control">
+      <button id="btnRoleTutor" class="role-btn tutor">Tutor (Auto)</button>
+      <button id="btnRoleDriver" class="role-btn active">Driver (You)</button>
+    </div>
+    <div class="modes">
+      <button class="mode-btn active" data-mode="lab">1. Steering Lab</button>
+      <button class="mode-btn" data-mode="leftturn">2. Left Turn</button>
+      <button class="mode-btn" data-mode="rightturn">3. Right Turn</button>
+      <button class="mode-btn" data-mode="narrow">4. Left Judgment</button>
+      <button class="mode-btn" data-mode="rightjudge">5. Right Judgment</button>
+      <button class="mode-btn" data-mode="lanechange">6. Lane Change</button>
+      <button class="mode-btn" data-mode="narrowroad">7. Narrow Road</button>
+      <button class="mode-btn" data-mode="traffic">8. Bumper Traffic</button>
+      <button class="mode-btn" data-mode="uturn">9. U-Turn</button>
+      <button class="mode-btn" data-mode="reversebay">10. Reverse Bay</button>
+      <button class="mode-btn" data-mode="ka41">11. KA-41 DL Track</button>
+    </div>
+    <div class="toggles">
+      <button id="btnArcs" class="active">Arcs</button>
+      <button id="btnXray" class="active">X-Ray</button>
+      <button id="btnUnwind">Caster Unwind</button>
+      <button id="btnReset" class="warn">Reset</button>
+    </div>
+  </div>
+
+  <!-- Coaching Banner -->
+  <div class="coach" id="coachBar">
+    <div class="coach-text" id="coachText">Drag the steering wheel or tap -90° / +90°. Watch how the rear-left tire cuts tighter than the front!</div>
+    <div class="metrics" id="metricsText">Clearance: --</div>
+  </div>
+
+  <!-- KA-41 ADTT Stage Sub-Bar -->
+  <div id="ka41Bar" class="ka41-bar" style="display:none;">
+    <span style="font-weight:700;color:#38bdf8;margin-right:2px;">KA-41 ADTT:</span>
+    <button class="ka41-stage-btn active" data-stage="eight">1. Figure-8 Track</button>
+    <button class="ka41-stage-btn" data-stage="h">2. H-Track</button>
+    <button class="ka41-stage-btn" data-stage="srev">3. S-Reverse</button>
+    <button class="ka41-stage-btn" data-stage="grad">4. Gradient Ramp</button>
+    <span id="adttBadge" class="adtt-badge">ADTT SENSOR: READY</span>
+  </div>
+
+  <!-- Split Viewports -->
+  <div class="viewports">
+    <div class="vp-box">
+      <canvas id="topCanvas"></canvas>
+      <div class="vp-label">Top-Down View (Swift 3.86m &times; 1.74m)</div>
+      <div class="vp-sub">Cyan = Front tires &bull; Amber = Inner rear cut-in &bull; Dashed = Bumper swing</div>
+    </div>
+    <div class="vp-box">
+      <canvas id="cockpitCanvas"></canvas>
+      <div class="vp-label" id="cockpitLabel">Driver's Seat View (Right-Hand Drive)</div>
+      <div class="vp-sub" id="cockpitSub">Blue = Left tire &bull; Green = Right tire (RHD)</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls" id="controlsDeck">
+    <div class="ctrl-left">
+      <div class="ctrl-row">
+        <button id="btnGearD" class="active">D (Fwd)</button>
+        <button id="btnGearR">R (Rev)</button>
+      </div>
+      <div class="ctrl-row">
+        <button id="btnSpeedDown">- Spd</button>
+        <span id="speedReadout" style="font-size:11px;font-weight:700;min-width:52px;text-align:center;">6 km/h</span>
+        <button id="btnSpeedUp">+ Spd</button>
+      </div>
+      <div class="ctrl-row" style="gap:4px;">
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap;">Steer Spd</span>
+        <input id="steerSpeedSlider" type="range" min="120" max="720" step="60" value="300" style="width:72px;accent-color:#38bdf8;" />
+        <span id="steerSpeedVal" style="font-size:10px;color:var(--accent);min-width:34px;">300&deg;/s</span>
+      </div>
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="ctrl-row" style="gap:8px; align-items:center;">
+        <button id="btnStepL">-90&deg;</button>
+        <div class="wheel-stage" id="wheelStage" title="Drag around center to steer">
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#334155" stroke-width="10"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#94a3b8" stroke-width="6"/>
+            <!-- Top center tape marker (like rally/learner marker) -->
+            <rect x="46" y="4" width="8" height="10" rx="2" fill="#ef4444"/>
+            <!-- Spokes -->
+            <line x1="12" y1="50" x2="88" y2="50" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="50" y2="88" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="13" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+            <text x="50" y="53" text-anchor="middle" font-size="8" fill="#38bdf8" font-weight="bold">SWIFT</text>
+          </svg>
+        </div>
+        <button id="btnStepR">+90&deg;</button>
+      </div>
+      <div class="steer-meter" title="Steering Rotation Gauge (-540° Left to +540° Right)">
+        <div class="steer-meter-center"></div>
+        <div class="steer-meter-fill" id="steerMeterFill"></div>
+        <div class="steer-meter-target" id="steerMeterTarget"></div>
+      </div>
+      <div class="steer-ticks">
+        <span>1.5L</span><span>1.0L</span><span>0.5L</span><span>0°</span><span>0.5R</span><span>1.0R</span><span>1.5R</span>
+      </div>
+      <div class="steer-readout" id="steerReadout">0&deg; Center (0.00 turn)</div>
+      <div class="steer-sub" id="wheelAngleSub">Front Tires: 0.0&deg; &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;">Tap to Center</a></div>
+    </div>
+
+    <div class="ctrl-right" style="align-items:flex-end;">
+      <button class="pedal" id="btnDrive">START<br/>MOVE</button>
+      <div style="font-size:10px; color:var(--muted); text-align:right;">&larr;/&rarr; steer &bull; &uarr;/&darr; speed<br/>Space: move/stop</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // === SWIFT HATCHBACK DIMENSIONS (meters) ===
+  const CAR = {
+    length: 3.86,
+    width: 1.735,
+    wheelbase: 2.45,
+    frontOverhang: 0.75,
+    rearOverhang: 0.66,
+    track: 1.52,
+    driverOffsetX: 0.40, // RHD: driver sits on the RIGHT side (+X in car-local coords, where +Y is forward)
+    maxSteerWheelDeg: 540, // 1.5 turns each way
+    maxTireDeg: 37.0 // ~4.9m kerb-to-kerb outer turning radius
+  };
+
+  // === STATE ===
+  const state = {
+    role: 'driver', // 'tutor' | 'driver'
+    mode: 'lab', // lab | leftturn | rightturn | narrow | rightjudge | lanechange | narrowroad | traffic | uturn | reversebay
+    x: 0, y: 0, heading: 0,
+    steerDeg: 0, // -540 (left) to +540 (right)
+    gear: 'D', // D | R
+    speedKmh: 6, // 0 to 30 km/h, adjustable with Up/Down arrows, W/S, or +/- buttons
+    actualSpeed: 0, // signed m/s with smooth acceleration/braking inertia
+    steerRate: 300, // deg/sec for keyboard steering rotation
+    moving: false,
+    showArcs: true,
+    showXray: true,
+    autoUnwind: false, // OFF by default: never autocorrect user mistakes!
+    trails: { fl: [], fr: [], rl: [], rr: [] },
+    collision: null,
+    subScenario: 0,
+    tutorTimer: 0,
+    tutorVariant: 0, // cycles sub-demos (e.g., Left Turn -> Right Turn)
+    tutorMessage: '',
+    trafficTime: 0,
+    ka41Stage: 'eight', // 'eight' | 'h' | 'srev' | 'grad'
+    adttStatus: 'READY', // 'READY' | 'ACTIVE' | 'PASS' | 'FAIL'
+    adttMessage: '',
+    ka41Phase: 0,
+    adttHPhase: 0,
+    ka41Wait: 0,
+    eightProgress: 0,
+    gradMaxY: 0,
+    gradHoldTime: 0,
+    gradHoldComplete: false,
+    keys: {}
+  };
+
+  // === DOM ===
+  const topCanvas = document.getElementById('topCanvas');
+  const cockpitCanvas = document.getElementById('cockpitCanvas');
+  const topCtx = topCanvas.getContext('2d');
+  const cockCtx = cockpitCanvas.getContext('2d');
+  const coachBar = document.getElementById('coachBar');
+  const coachText = document.getElementById('coachText');
+  const metricsText = document.getElementById('metricsText');
+  const wheelSvg = document.getElementById('wheelSvg');
+  const wheelStage = document.getElementById('wheelStage');
+  const steerReadout = document.getElementById('steerReadout');
+  const wheelAngleSub = document.getElementById('wheelAngleSub');
+  const steerMeterFill = document.getElementById('steerMeterFill');
+  const steerMeterTarget = document.getElementById('steerMeterTarget');
+  const btnDrive = document.getElementById('btnDrive');
+  const controlsDeck = document.getElementById('controlsDeck');
+  const speedReadout = document.getElementById('speedReadout');
+  const steerSpeedSlider = document.getElementById('steerSpeedSlider');
+  const steerSpeedVal = document.getElementById('steerSpeedVal');
+  const cockpitLabel = document.getElementById('cockpitLabel');
+  const ka41Bar = document.getElementById('ka41Bar');
+  const adttBadge = document.getElementById('adttBadge');
+  const btnRoleTutor = document.getElementById('btnRoleTutor');
+  const btnRoleDriver = document.getElementById('btnRoleDriver');
+
+  // === KA-41 JNANABHARATHI ADTT HELPERS ===
+  function getEightPt(s) {
+    s = ((s % (4 * Math.PI)) + 4 * Math.PI) % (4 * Math.PI);
+    if (s < Math.PI) {
+      const th = -Math.PI / 2 + s;
+      return { x: 6.0 * Math.cos(th), y: 6.0 + 6.0 * Math.sin(th) };
+    } else if (s < 3 * Math.PI) {
+      const phi = -Math.PI / 2 - (s - Math.PI);
+      return { x: 6.0 * Math.cos(phi), y: 18.0 + 6.0 * Math.sin(phi) };
+    } else {
+      const th = Math.PI / 2 + (s - 3 * Math.PI);
+      return { x: 6.0 * Math.cos(th), y: 6.0 + 6.0 * Math.sin(th) };
+    }
+  }
+
+  function srevCx(y) {
+    return 2.6 * Math.sin(Math.min(0, y) * Math.PI / 18);
+  }
+
+  function updateAdttUI() {
+    if (ka41Bar) ka41Bar.style.display = state.mode === 'ka41' ? 'flex' : 'none';
+    if (!adttBadge) return;
+    adttBadge.className = 'adtt-badge';
+    if (state.adttStatus === 'PASS') {
+      adttBadge.className = 'adtt-badge pass';
+      adttBadge.textContent = 'ADTT SENSOR: PASS';
+    } else if (state.adttStatus === 'FAIL') {
+      adttBadge.className = 'adtt-badge fail';
+      adttBadge.textContent = 'ADTT SENSOR: FAIL';
+    } else {
+      adttBadge.textContent = `ADTT SENSOR: ${state.adttStatus}`;
+    }
+  }
+
+  // === SCENARIO DEFINITIONS (World coords: +X Right/East, +Y Forward/North) ===
+  // Roads are Indian RHD (drive on LEFT side of road)
+  function getObstacles(mode) {
+    const obs = [];
+    if (mode === 'lab') {
+      // Cone gate ahead on left to practice turning into
+      obs.push({ type: 'cone', x: -5.5, y: 8.0, r: 0.25 });
+      obs.push({ type: 'cone', x: -5.5, y: 11.2, r: 0.25 });
+      obs.push({ type: 'cone', x: 5.5, y: 8.0, r: 0.25 });
+      obs.push({ type: 'cone', x: 5.5, y: 11.2, r: 0.25 });
+    } else if (mode === 'leftturn' || mode === 'rightturn') {
+      // Indian RHD 4-way intersection: Main road along Y (X in [-3.6, +3.6]; LEFT lane is X in [-3.6, 0])
+      // Cross street along X (Y in [8.0, 15.0]; LEFT-turn target lane is Y in [11.5, 15.0] going -X; RIGHT-turn target lane is Y in [8.0, 11.5] going +X)
+      obs.push({ type: 'curb', x1: -20, y1: -15, x2: -3.6, y2: 8.0, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 3.6, y1: -15, x2: 20, y2: 8.0, label: 'Right Curb' });
+      obs.push({ type: 'curb', x1: -20, y1: 15.0, x2: -3.6, y2: 30, label: 'Far-Left Curb' });
+      obs.push({ type: 'curb', x1: 3.6, y1: 15.0, x2: 20, y2: 30, label: 'Far-Right Curb' });
+    } else if (mode === 'narrow') {
+      // Narrow Indian street: left edge at X = -2.4, right edge at X = +2.4 (4.8m total!)
+      obs.push({ type: 'curb', x1: -12, y1: -10, x2: -2.4, y2: 45, label: 'Left Drain/Footpath' });
+      obs.push({ type: 'curb', x1: 2.4, y1: -10, x2: 12, y2: 45, label: 'Right Wall' });
+      // Parked scooter on left
+      obs.push({ type: 'parked', x1: -2.35, y1: 6.0, x2: -1.55, y2: 8.0, label: 'Parked Scooter', color: '#f59e0b' });
+      // Parked car on left further ahead
+      obs.push({ type: 'parked', x1: -2.35, y1: 16.0, x2: -0.65, y2: 20.0, label: 'Parked Car', color: '#64748b' });
+      // Oncoming auto-rickshaw on right lane
+      obs.push({ type: 'parked', x1: 0.9, y1: 26.0, x2: 2.25, y2: 28.8, label: 'Auto-Rickshaw', color: '#eab308' });
+    } else if (mode === 'rightjudge') {
+      // Narrow Indian road with tight RIGHT-side obstacles (divider, parked tempo, oncoming car)
+      obs.push({ type: 'curb', x1: -12, y1: -10, x2: -2.4, y2: 45, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 2.4, y1: -10, x2: 12, y2: 45, label: 'Right Divider' });
+      obs.push({ type: 'parked', x1: 1.0, y1: 6.0, x2: 2.35, y2: 9.2, label: 'Right Tempo', color: '#f59e0b' });
+      obs.push({ type: 'parked', x1: 0.65, y1: 16.5, x2: 2.35, y2: 20.5, label: 'Right Parked SUV', color: '#64748b' });
+      obs.push({ type: 'parked', x1: -2.3, y1: 26.5, x2: -1.1, y2: 29.0, label: 'Left Cart', color: '#eab308' });
+    } else if (mode === 'lanechange') {
+      // Multi-lane Indian road: Left lane X in [-4.5, -1.5], Right/Overtake lane X in [-1.5, +1.5], Divider X >= +1.5
+      obs.push({ type: 'curb', x1: -14, y1: -10, x2: -4.5, y2: 55, label: 'Left Shoulder' });
+      obs.push({ type: 'curb', x1: 1.5, y1: -10, x2: 14, y2: 55, label: 'Median Divider' });
+      // Slow/stalled truck in Left lane (Y=14..20)
+      obs.push({ type: 'parked', x1: -3.95, y1: 14.0, x2: -2.05, y2: 20.0, label: 'Slow Truck', color: '#f59e0b' });
+      // Barricade in Right lane further ahead (Y=35..37)
+      obs.push({ type: 'parked', x1: -1.1, y1: 35.0, x2: 1.1, y2: 37.0, label: 'Right Lane Barricade', color: '#ef4444' });
+    } else if (mode === 'narrowroad') {
+      // Very tight Indian bazaar/village road: 4.4m wide (X in [-2.2, +2.2]) with obstacles on BOTH sides
+      obs.push({ type: 'curb', x1: -12, y1: -10, x2: -2.2, y2: 45, label: 'Left Drain' });
+      obs.push({ type: 'curb', x1: 2.2, y1: -10, x2: 12, y2: 45, label: 'Right Wall' });
+      obs.push({ type: 'parked', x1: -2.18, y1: 7.0, x2: -1.35, y2: 10.0, label: 'Left Cart', color: '#f59e0b' });
+      const autoY = Math.max(16.5, 26.0 - state.trafficTime * 1.2);
+      obs.push({ type: 'parked', x1: 1.15, y1: autoY, x2: 2.18, y2: autoY + 3.0, label: 'Right Oncoming Auto', color: '#eab308' });
+      obs.push({ type: 'parked', x1: -2.18, y1: 26.0, x2: -1.38, y2: 28.5, label: 'Left Parked Bike', color: '#64748b' });
+    } else if (mode === 'traffic') {
+      // Bumper-to-bumper 2-lane city traffic (Left lane X in [-3.6, 0], Right lane X in [0, +3.6])
+      obs.push({ type: 'curb', x1: -12, y1: -10, x2: -3.6, y2: 65, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 3.6, y1: -10, x2: 12, y2: 65, label: 'Right Divider' });
+      const tc = getTrafficState(state.trafficTime);
+      obs.push({ type: 'parked', x1: -2.65, y1: tc.leadY, x2: -0.95, y2: tc.leadY + 4.0, label: 'Lead Car', color: tc.leadStopped ? '#ef4444' : '#38bdf8' });
+      obs.push({ type: 'parked', x1: 0.75, y1: tc.sideY, x2: 2.55, y2: tc.sideY + 4.2, label: 'Adjacent SUV', color: '#64748b' });
+    } else if (mode === 'uturn') {
+      // Divided Indian road + median for U-turn
+      // Left curb at X = -4.0, Right curb at X = +7.5 (realistic 11.5m width for Swift 9.8m turning circle)
+      obs.push({ type: 'curb', x1: -16, y1: -15, x2: -4.0, y2: 35, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 7.5, y1: -15, x2: 18, y2: 35, label: 'Right Curb' });
+      // Median divider at X in [-0.2, 0.3], ends at Y = 6.0 and resumes at Y = 17.0 (11m U-turn gap)
+      obs.push({ type: 'curb', x1: -0.2, y1: -15, x2: 0.3, y2: 6.0, label: 'Median' });
+      obs.push({ type: 'curb', x1: -0.2, y1: 17.0, x2: 0.3, y2: 35, label: 'Median' });
+    } else if (mode === 'reversebay') {
+      // Dedicated Reverse Bay practice: 2.6m wide bay on the left (X in [-3.9, -1.3], Y in [-6.8, -2.0])
+      obs.push({ type: 'curb', x1: -16, y1: -15, x2: -4.2, y2: 20, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 4.0, y1: -15, x2: 16, y2: 20, label: 'Right Curb' });
+      obs.push({ type: 'cone', x: -3.9, y: -2.0, r: 0.22 });
+      obs.push({ type: 'cone', x: -1.3, y: -2.0, r: 0.22 });
+      obs.push({ type: 'cone', x: -3.9, y: -6.8, r: 0.22 });
+      obs.push({ type: 'cone', x: -1.3, y: -6.8, r: 0.22 });
+    } else if (mode === 'ka41') {
+      if (state.ka41Stage === 'eight') {
+        for (const cy of [6.0, 18.0]) {
+          const otherCy = cy === 6.0 ? 18.0 : 6.0;
+          for (let deg = 0; deg < 360; deg += 30) {
+            const a = deg * Math.PI / 180;
+            const ix = 3.9 * Math.cos(a), iy = cy + 3.9 * Math.sin(a);
+            if (iy < 9.8 || iy > 14.2) obs.push({ type: 'cone', x: ix, y: iy, r: 0.22 });
+          }
+          for (let deg = 0; deg < 360; deg += 20) {
+            const a = deg * Math.PI / 180;
+            const ox = 8.1 * Math.cos(a), oy = cy + 8.1 * Math.sin(a);
+            if (Math.hypot(ox, oy - otherCy) >= 8.05) obs.push({ type: 'cone', x: ox, y: oy, r: 0.22 });
+          }
+        }
+      } else if (state.ka41Stage === 'h') {
+        obs.push({ type: 'curb', x1: -14, y1: -12, x2: -5.4, y2: 18, label: 'Outer Left Sensor Wall' });
+        obs.push({ type: 'curb', x1: 5.4, y1: -12, x2: 14, y2: 18, label: 'Outer Right Sensor Wall' });
+        obs.push({ type: 'curb', x1: -14, y1: 14.0, x2: 14, y2: 18, label: 'Top Sensor Wall' });
+        obs.push({ type: 'curb', x1: -14, y1: -12, x2: 14, y2: -8.0, label: 'Bottom Sensor Wall' });
+        obs.push({ type: 'curb', x1: -2.2, y1: 7.2, x2: 2.2, y2: 16.0, label: 'Center Top Island' });
+        obs.push({ type: 'curb', x1: -2.2, y1: -10.0, x2: 2.2, y2: -2.2, label: 'Center Bottom Island' });
+      } else if (state.ka41Stage === 'srev') {
+        for (let y = 0; y >= -26; y -= 2.0) {
+          const cx = srevCx(y);
+          const slope = y < 0 ? 2.6 * (Math.PI / 18) * Math.cos(y * Math.PI / 18) : 0;
+          const len = Math.hypot(1, slope);
+          const nx = 1 / len, ny = -slope / len;
+          obs.push({ type: 'cone', x: cx - 1.85 * nx, y: y - 1.85 * ny, r: 0.22 });
+          obs.push({ type: 'cone', x: cx + 1.85 * nx, y: y + 1.85 * ny, r: 0.22 });
+        }
+      } else if (state.ka41Stage === 'grad') {
+        obs.push({ type: 'curb', x1: -12, y1: -4, x2: -2.2, y2: 24, label: 'Left Ramp Curb' });
+        obs.push({ type: 'curb', x1: 2.2, y1: -4, x2: 12, y2: 24, label: 'Right Ramp Curb' });
+      }
+    }
+    return obs;
+  }
+
+  // Dynamic bumper-to-bumper traffic schedule: creep -> brake/stop -> creep -> brake/stop
+  function getTrafficState(tt) {
+    // 12s cycle: 0..4s creep (1.3 m/s), 4..7.5s stop, 7.5..12s creep (1.4 m/s)
+    const cycles = Math.floor(tt / 12);
+    const rem = tt % 12;
+    const perCycleDist = 4 * 1.3 + 4.5 * 1.4; // 5.2 + 6.3 = 11.5m per 12s
+    let dy = cycles * perCycleDist;
+    let leadStopped = false;
+    if (rem < 4) {
+      dy += rem * 1.3;
+    } else if (rem < 7.5) {
+      dy += 4 * 1.3;
+      leadStopped = true;
+    } else {
+      dy += 4 * 1.3 + (rem - 7.5) * 1.4;
+    }
+    return {
+      leadY: 6.5 + dy,
+      leadStopped,
+      sideY: 4.0 + tt * 1.05
+    };
+  }
+
+  function updateMoveUI() {
+    btnDrive.classList.toggle('pressed', state.moving);
+    btnDrive.innerHTML = state.moving ? 'MOVING<br/>(TAP STOP)' : 'START<br/>MOVE';
+  }
+
+  function resetScenario(keepVariant = false) {
+    state.steerDeg = 0;
+    tutorSteerVel = 0;
+    state.moving = false;
+    state.actualSpeed = 0;
+    state.collision = null;
+    state.tutorTimer = 0;
+    state.trafficTime = 0;
+    if (!keepVariant) state.tutorVariant = 0;
+    state.trails = { fl: [], fr: [], rl: [], rr: [] };
+    if (state.mode === 'lab') {
+      state.x = -1.7; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'leftturn') {
+      state.x = -1.8; state.y = 0.5; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'rightturn') {
+      state.x = -1.2; state.y = 0.5; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'narrow') {
+      state.x = -1.0; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'rightjudge') {
+      state.x = -0.6; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'lanechange') {
+      state.x = -3.0; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'narrowroad') {
+      state.x = 0.0; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'traffic') {
+      state.x = -1.8; state.y = 0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'uturn') {
+      state.x = -2.8; state.y = 1.0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'reversebay') {
+      state.x = -1.2; state.y = 2.2; state.heading = 0.0; state.gear = 'R';
+    } else if (state.mode === 'ka41') {
+      state.adttStatus = 'READY';
+      state.adttMessage = '';
+      state.ka41Phase = 0;
+      state.adttHPhase = 0;
+      state.ka41Wait = 0;
+      state.eightProgress = 0;
+      state.gradMaxY = 0;
+      state.gradHoldTime = 0;
+      state.gradHoldComplete = false;
+      if (state.ka41Stage === 'eight') {
+        state.x = 0; state.y = 0.0; state.heading = Math.PI / 2; state.gear = 'D';
+      } else if (state.ka41Stage === 'h') {
+        state.x = -3.8; state.y = -4.5; state.heading = 0; state.gear = 'D';
+      } else if (state.ka41Stage === 'srev') {
+        state.x = 0; state.y = 2.5; state.heading = 0; state.gear = 'R';
+      } else if (state.ka41Stage === 'grad') {
+        state.x = 0; state.y = 0.0; state.heading = 0; state.gear = 'D';
+      }
+    }
+    updateAdttUI();
+    updateGearUI();
+    updateMoveUI();
+    updateWheelUI();
+  }
+
+  // === KINEMATICS (Bicycle / Ackermann model around Rear Axle) ===
+  function steerDegToTireRad(deg) {
+    return (deg / CAR.maxSteerWheelDeg) * (CAR.maxTireDeg * Math.PI / 180);
+  }
+
+  // Car center is midpoint of length; rear axle is offset backward from center
+  function getRearAxleOffset() {
+    return (CAR.length / 2) - CAR.rearOverhang; // 1.93 - 0.66 = 1.27m behind center
+  }
+  function getFrontAxleOffset() {
+    return getRearAxleOffset() - CAR.wheelbase; // Wait: forward is +1.18m ahead of center
+  }
+  // Using Rear Axle (rx, ry) as reference:
+  // Center is rx + sin(h)*rearToCenter, ry + cos(h)*rearToCenter
+  const REAR_TO_CENTER = (CAR.length / 2) - CAR.rearOverhang; // 1.27m
+
+  function localToWorld(lx, ly, cx, cy, h) {
+    // lx = right (+), ly = forward (+), heading h = clockwise from North (+Y)
+    const ch = Math.cos(h), sh = Math.sin(h);
+    return {
+      x: cx + lx * ch + ly * sh,
+      y: cy - lx * sh + ly * ch
+    };
+  }
+
+  function getCarCorners(cx, cy, h) {
+    const hw = CAR.width / 2, hl = CAR.length / 2;
+    return [
+      localToWorld(-hw, hl, cx, cy, h),  // FL
+      localToWorld(hw, hl, cx, cy, h),   // FR
+      localToWorld(hw, -hl, cx, cy, h),  // RR
+      localToWorld(-hw, -hl, cx, cy, h)  // RL
+    ];
+  }
+
+  function getWheelPositions(cx, cy, h) {
+    const ht = CAR.track / 2;
+    const fy = -REAR_TO_CENTER + CAR.wheelbase; // +1.18m
+    const ry = -REAR_TO_CENTER; // -1.27m
+    return {
+      fl: localToWorld(-ht, fy, cx, cy, h),
+      fr: localToWorld(ht, fy, cx, cy, h),
+      rl: localToWorld(-ht, ry, cx, cy, h),
+      rr: localToWorld(ht, ry, cx, cy, h)
+    };
+  }
+
+  // === TUTOR AUTOPILOT CONTROLLER (Pure-Pursuit + Smooth Human-Like Steering) ===
+  function smoothStep(y0, y1, y) {
+    const t = Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+    return t * t * (3 - 2 * t);
+  }
+  function blendX(xA, xB, y0, y1, y) {
+    return xA + (xB - xA) * smoothStep(y0, y1, y);
+  }
+
+  // Velocity-damped steering actuator: accelerates smoothly, caps max hand speed, eases softly into target
+  let tutorSteerVel = 0;
+  function steerTowards(targetDeg, dt) {
+    const err = targetDeg - state.steerDeg;
+    const desiredVel = Math.max(-220, Math.min(220, err * 3.0));
+    const accel = 900; // deg/s^2 -> smooth ramp up & down like real hands on the wheel
+    const dv = desiredVel - tutorSteerVel;
+    if (Math.abs(dv) <= accel * dt) tutorSteerVel = desiredVel;
+    else tutorSteerVel += Math.sign(dv) * accel * dt;
+    state.steerDeg = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, state.steerDeg + tutorSteerVel * dt));
+  }
+
+  // Exact Ackermann Pure-Pursuit target steering angle (degrees) to reach (tx, ty)
+  function purePursuitSteer(tx, ty, dir = 1) {
+    const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+    const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+    const dx = tx - rx, dy = ty - ry;
+    const ch = Math.cos(state.heading), sh = Math.sin(state.heading);
+    // Car-local coords from rear axle: localX = right, localY = forward
+    const localX = dx * ch - dy * sh;
+    const localY = (dx * sh + dy * ch) * dir;
+    const L2 = localX * localX + localY * localY;
+    if (L2 < 0.05) return 0;
+    const kappa = (2 * localX) / L2; // curvature (+ = swing nose right in Fwd, or swing rear right in Rev)
+    const tireRad = Math.atan(kappa * CAR.wheelbase);
+    const deg = (tireRad * 180 / Math.PI) * (CAR.maxSteerWheelDeg / CAR.maxTireDeg);
+    return Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, deg));
+  }
+
+  function stepTutor(dt) {
+    state.tutorTimer += dt;
+    const t = state.tutorTimer;
+    let targetSteer = 0;
+    let speed = 1.8;
+    let dir = 1;
+
+    if (state.mode === 'lab') {
+      if (t < 1.8) {
+        speed = 0; targetSteer = -180;
+        state.tutorMessage = 'TUTOR [1/4]: Turning 180° Left (0.5 turn) — front tires angle ~10.7°, rear inner arc is tighter.';
+      } else if (t < 3.8) {
+        speed = 0; targetSteer = -540;
+        state.tutorMessage = 'TUTOR [2/4]: Full Lock Left (-540° = 1.5 turns). Swift turning radius = 4.8m.';
+      } else if (t < 10.5) {
+        targetSteer = -540;
+        state.tutorMessage = 'TUTOR [3/4]: Moving at Full Lock — watch amber trail (rear-left) cut inside cyan front tire!';
+      } else if (t < 13.5) {
+        targetSteer = 0;
+        state.tutorMessage = 'TUTOR [4/4]: Unwinding smoothly back to 0° Center as we straighten out.';
+      } else {
+        resetScenario(true); return { speed: 0, dir: 0 };
+      }
+    } else if (state.mode === 'leftturn') {
+      // Indian RHD Left Turn: smooth ramp-in -> hold -> early smooth unwind (0 -> -520 -> 0)
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      const degTurned = -state.heading * 180 / Math.PI;
+      speed = 1.5;
+      if (ry < 4.48 && degTurned <= 1.0) {
+        targetSteer = 0;
+        state.tutorMessage = 'TUTOR (LEFT TURN) [1/3]: Keep left. Hold straight until Left Mirror nears green line (Y=8m).';
+      } else if (rx > -13.0) {
+        if (degTurned < 88) speed = 1.15;
+        if (degTurned < 60) {
+          targetSteer = -530;
+          state.tutorMessage = 'TUTOR (LEFT TURN) [2/3]: Smoothly turning Left (-530°) so rear-left clears curb & stays left of centerline.';
+        } else if (degTurned < 89.8) {
+          targetSteer = -530 * (1 - smoothStep(60, 89.8, degTurned));
+          state.tutorMessage = 'TUTOR (LEFT TURN) [3/3]: Early smooth unwind back to 0° into Westbound left lane!';
+        } else {
+          targetSteer = 0;
+          state.tutorMessage = 'TUTOR (LEFT TURN) [3/3]: Straight in Westbound left lane (0°) — zero wobble!';
+        }
+      } else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (LEFT TURN): Cleanly in left lane, zero curb or centerline touch! Restarting...';
+        if (t > 13.5) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+    } else if (state.mode === 'rightturn') {
+      // Indian RHD Right Turn: smooth ramp-in -> hold -> early smooth unwind (0 -> +440 -> 0)
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      const degTurned = state.heading * 180 / Math.PI;
+      speed = 1.5;
+      if (ry < 7.0 && degTurned <= 1.0) {
+        targetSteer = 0;
+        state.tutorMessage = 'TUTOR (RIGHT TURN) [1/3]: Pull deep past intersection midpoint before turning right!';
+      } else if (rx < 10.5) {
+        if (degTurned < 64) {
+          targetSteer = 440;
+          state.tutorMessage = 'TUTOR (RIGHT TURN) [2/3]: Smoothly turning Right (+440°) into the far-left Eastbound lane!';
+        } else if (degTurned < 89.8) {
+          targetSteer = 440 * (1 - smoothStep(64, 89.8, degTurned));
+          state.tutorMessage = 'TUTOR (RIGHT TURN) [3/3]: Early smooth unwind back to 0° into Eastbound left lane!';
+        } else {
+          targetSteer = 0;
+          state.tutorMessage = 'TUTOR (RIGHT TURN) [3/3]: Straight in Eastbound left lane (0°) — zero wobble!';
+        }
+      } else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (RIGHT TURN): Cleanly in left lane, zero curb or opposite-lane touch! Restarting...';
+        if (t > 13.5) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+    } else if (state.mode === 'narrow') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      const ly = ry + 2.0;
+      const tx = ly < 11.0 ? blendX(-1.0, 0.50, -2.0, 8.5, ly) : blendX(0.50, -0.58, 13.0, 25.0, ly);
+      if (ry < 6.0) state.tutorMessage = 'TUTOR (LEFT JUDGMENT) [1/4]: Approaching parked scooter — Blue Dot stays right of scooter.';
+      else if (ry < 14.0) state.tutorMessage = 'TUTOR (LEFT JUDGMENT) [2/4]: Clearing scooter & lining up smoothly for parked car.';
+      else if (ry < 20.0) state.tutorMessage = 'TUTOR (LEFT JUDGMENT) [3/4]: Passing parked car — Blue Dot tracks left-front tire!';
+      else if (ry < 31.0) state.tutorMessage = 'TUTOR (LEFT JUDGMENT) [4/4]: Gliding left smoothly to pass oncoming Auto-Rickshaw cleanly!';
+      else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (LEFT JUDGMENT): Street cleared with zero scrapes! Restarting...';
+        if (t > 21.0) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+      if (speed > 0) targetSteer = purePursuitSteer(tx, ry + 5.8, 1);
+    } else if (state.mode === 'rightjudge') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      const tx = blendX(-0.60, 0.45, 18.5, 26.5, ry + 1.5);
+      if (ry < 9.5) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [1/3]: Watch Green Dot (right tire) stay clear of Right Tempo.';
+      else if (ry < 19.5) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [2/3]: Passing Right SUV — Green Dot stays clear on the left!';
+      else if (ry < 31.0) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [3/3]: Shifting right smoothly to pass Left Cart safely!';
+      else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (RIGHT JUDGMENT): Cleared with zero scrapes! Restarting...';
+        if (t > 21.0) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+      if (speed > 0) targetSteer = purePursuitSteer(tx, ry + 5.8, 1);
+    } else if (state.mode === 'lanechange') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      let tx = -3.0;
+      if (ry < 16.0) {
+        tx = blendX(-3.0, 0.0, 2.0, 12.0, ry + 3.5);
+        if (ry < 1.0) state.tutorMessage = 'TUTOR (LANE CHANGE) [1/4]: Cruising in Left Lane (-3.0m). Slow truck ahead!';
+        else if (ry < 11.5) state.tutorMessage = 'TUTOR (LANE CHANGE) [2/4]: Gentle steering (<=90°) to glide into Overtaking Lane (0.0m).';
+        else state.tutorMessage = 'TUTOR (LANE CHANGE) [3/4]: Passing Slow Truck cleanly in Right Lane.';
+      } else if (ry < 37.5) {
+        tx = blendX(0.0, -3.0, 21.0, 31.0, ry + 1.5);
+        if (ry < 20.0) state.tutorMessage = 'TUTOR (LANE CHANGE) [3/4]: Passing Slow Truck cleanly in Right Lane.';
+        else state.tutorMessage = 'TUTOR (LANE CHANGE) [4/4]: Gentle left steer back into Left Lane before Right Barricade!';
+      } else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (LANE CHANGE): Smooth double lane change complete! Restarting...';
+        if (t > 23.0) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+      if (speed > 0) targetSteer = purePursuitSteer(tx, ry + 6.8, 1);
+    } else if (state.mode === 'narrowroad') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      const ly = ry + 1.5;
+      let tx = 0.0;
+      if (ly < 7.0) {
+        tx = blendX(0.0, 0.36, -1.0, 6.0, ly);
+        state.tutorMessage = 'TUTOR (NARROW ROAD) [1/4]: Tight 4.4m road — keep Blue Dot right of Left Cart.';
+      } else if (ly < 18.0) {
+        tx = blendX(0.36, -0.36, 8.0, 16.5, ly);
+        state.tutorMessage = ry < 11.0
+          ? 'TUTOR (NARROW ROAD) [2/4]: Clearing Left Cart, gliding left for oncoming Auto.'
+          : 'TUTOR (NARROW ROAD) [3/4]: Shifting left — keep Green Dot clear of Right Oncoming Auto!';
+      } else if (ry < 30.0) {
+        tx = blendX(-0.36, 0.32, 19.0, 26.5, ly);
+        state.tutorMessage = 'TUTOR (NARROW ROAD) [4/4]: Shifting right smoothly past Left Parked Bike!';
+      } else {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (NARROW ROAD): Threaded narrow road with zero scrapes! Restarting...';
+        if (t > 21.0) { resetScenario(true); return { speed: 0, dir: 0 }; }
+      }
+      if (speed > 0) targetSteer = purePursuitSteer(tx, ry + 5.6, 1);
+    } else if (state.mode === 'traffic') {
+      const tc = getTrafficState(state.trafficTime);
+      const frontBumperY = state.y + CAR.length / 2;
+      const gap = tc.leadY - frontBumperY;
+      targetSteer = purePursuitSteer(-1.8, state.y + 3.5, 1);
+      if (gap < 1.35) {
+        speed = 0;
+        state.tutorMessage = `TUTOR (TRAFFIC): Lead car stopped! Holding ${gap.toFixed(1)}m gap ("tyres + tarmac" visible over hood).`;
+      } else if (gap < 2.4 && tc.leadStopped) {
+        speed = 0.8;
+        state.tutorMessage = `TUTOR (TRAFFIC): Braking gently as lead car stops (gap ${gap.toFixed(1)}m)...`;
+      } else {
+        speed = Math.min(1.5, Math.max(0.6, (gap - 1.2) * 0.7));
+        state.tutorMessage = `TUTOR (TRAFFIC): Creeping smoothly in left lane (gap ${gap.toFixed(1)}m) without drifting into Adjacent SUV!`;
+      }
+      if (t > 24.0 || tc.leadY - state.y > 18) { resetScenario(true); return { speed: 0, dir: 0 }; }
+    } else if (state.mode === 'uturn') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      if (ry < 6.0 && state.heading < 0.2) {
+        targetSteer = 0;
+        state.tutorMessage = 'TUTOR (U-TURN) [1/3]: Hug left curb (-2.8m) & pull past median tip before turning!';
+      } else if (state.heading < 2.55) {
+        speed = 1.5;
+        targetSteer = 540;
+        state.tutorMessage = 'TUTOR (U-TURN) [2/3]: Full Lock Right (+540°) — Swift swings around cleanly.';
+      } else if (t < 15.5) {
+        speed = 1.5;
+        targetSteer = 0;
+        state.tutorMessage = state.heading < 3.05
+          ? 'TUTOR (U-TURN) [3/3]: Early smooth unwind back to 0° as Swift completes 180°!'
+          : 'TUTOR (U-TURN): U-Turn complete without hitting curb! Restarting...';
+      } else {
+        resetScenario(true); return { speed: 0, dir: 0 };
+      }
+    } else if (state.mode === 'reversebay') {
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      if (t < 2.5) {
+        state.gear = 'D'; updateGearUI();
+        dir = 1; speed = 1.4; targetSteer = 500;
+        state.tutorMessage = 'TUTOR (REVERSE BAY) [1/3]: Pulling slightly forward-right to angle rear toward the 2.6m bay...';
+      } else if (t < 3.2) {
+        state.gear = 'R'; updateGearUI();
+        dir = 0; speed = 0;
+        targetSteer = purePursuitSteer(-2.6, ry - 5.2, -1);
+        state.tutorMessage = 'TUTOR (REVERSE BAY) [2/3]: Shifting to R (Rev) — Rear View active!';
+      } else if (ry > -5.55) {
+        state.gear = 'R'; updateGearUI();
+        dir = -1; speed = 1.3;
+        targetSteer = purePursuitSteer(-2.6, ry - 5.2, -1);
+        state.tutorMessage = 'TUTOR (REVERSE BAY) [2/3]: Reversing smoothly into bay (-2.6m) with long lookahead!';
+      } else if (t < 12.5) {
+        speed = 0; targetSteer = 0;
+        state.tutorMessage = 'TUTOR (REVERSE BAY) [3/3]: Parked cleanly inside the bay with ~43cm side clearance! Restarting...';
+      } else {
+        resetScenario(true); return { speed: 0, dir: 0 };
+      }
+    } else if (state.mode === 'ka41') {
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      if (state.ka41Stage === 'eight') {
+        let bestS = state.eightProgress, bestD = Infinity;
+        for (let ds = -0.05; ds <= 0.35; ds += 0.01) {
+          const p = getEightPt(state.eightProgress + ds);
+          const d = Math.hypot(p.x - rx, p.y - ry);
+          if (d < bestD) { bestD = d; bestS = state.eightProgress + ds; }
+        }
+        state.eightProgress = Math.max(state.eightProgress, bestS);
+        const tgt = getEightPt(state.eightProgress + 3.6 / 6.0);
+        targetSteer = purePursuitSteer(tgt.x, tgt.y, 1);
+        if (state.eightProgress >= 4 * Math.PI - 0.12) {
+          speed = 0; targetSteer = 0;
+          state.ka41Wait += dt;
+          state.tutorMessage = 'TUTOR (KA-41 FIGURE-8): Completed full Figure-8 sensor loop with zero cone hits! Restarting...';
+          if (state.ka41Wait >= 2.2) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        } else {
+          speed = 1.5;
+          const pct = Math.min(100, Math.round((state.eightProgress / (4 * Math.PI)) * 100));
+          state.tutorMessage = `TUTOR (KA-41 FIGURE-8): Tracking centerline smoothly (${pct}%) between 3.9m inner & 8.1m outer sensor poles.`;
+        }
+      } else if (state.ka41Stage === 'h') {
+        if (state.ka41Phase === 0) {
+          state.gear = 'D'; updateGearUI();
+          speed = 1.5; dir = 1;
+          targetSteer = purePursuitSteer(-3.2, ry + 5.0, 1);
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [1/3]: Driving forward up Left arm into Top-Left sensor box...';
+          if (state.y >= 9.0) { state.ka41Phase = 1; state.ka41Wait = 0.5; }
+        } else if (state.ka41Phase === 1) {
+          speed = 0; dir = 0; targetSteer = 0;
+          state.ka41Wait -= dt;
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [2/3]: Top-Left sensor triggered! Shifting to R (Rev)...';
+          if (state.ka41Wait <= 0) state.ka41Phase = 2;
+        } else if (state.ka41Phase === 2) {
+          state.gear = 'R'; updateGearUI();
+          speed = 0.9; dir = -1;
+          if (state.y > 6.4 && state.x < -2.6) targetSteer = 0;
+          else if (state.x < -1.8 && state.heading > -1.0) targetSteer = 480;
+          else targetSteer = purePursuitSteer(3.6, ry - 4.2, -1);
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [2/3]: Reversing smoothly across crossbar into Bottom-Right arm...';
+          if (state.x > 2.4 && state.y <= -3.8) { state.ka41Phase = 3; state.ka41Wait = 0.5; }
+        } else if (state.ka41Phase === 3) {
+          speed = 0; dir = 0; targetSteer = 0;
+          state.ka41Wait -= dt;
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [3/3]: Bottom-Right sensor triggered! Shifting to D for forward exit...';
+          if (state.ka41Wait <= 0) state.ka41Phase = 4;
+        } else if (state.ka41Phase === 4) {
+          state.gear = 'D'; updateGearUI();
+          speed = 1.5; dir = 1;
+          targetSteer = purePursuitSteer(3.8, ry + 4.5, 1);
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [3/3]: Exiting forward up Right arm cleanly!';
+          if (state.y >= 9.2) { state.ka41Phase = 5; state.ka41Wait = 2.2; }
+        } else {
+          speed = 0; targetSteer = 0;
+          state.ka41Wait -= dt;
+          state.tutorMessage = 'TUTOR (KA-41 H-TRACK): ADTT PASS! Forward & reverse H-track cleared with zero wall hits. Restarting...';
+          if (state.ka41Wait <= 0) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        }
+      } else if (state.ka41Stage === 'srev') {
+        state.gear = 'R'; updateGearUI();
+        if (state.y <= -22.2) {
+          speed = 0; dir = 0; targetSteer = 0;
+          state.ka41Wait += dt;
+          state.tutorMessage = 'TUTOR (KA-41 S-REVERSE): ADTT PASS! Reversed full winding S-corridor with zero cone hits! Restarting...';
+          if (state.ka41Wait >= 2.2) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        } else {
+          dir = -1; speed = 1.3;
+          const ty = ry - 4.6;
+          targetSteer = purePursuitSteer(srevCx(ty), ty, -1);
+          state.tutorMessage = 'TUTOR (KA-41 S-REVERSE): Tracking winding S-corridor centerline in Rear View (4.6m lookahead)...';
+        }
+      } else if (state.ka41Stage === 'grad') {
+        state.gear = 'D'; updateGearUI();
+        targetSteer = 0;
+        if (state.ka41Phase === 0) {
+          speed = 1.5;
+          state.tutorMessage = 'TUTOR (KA-41 GRADIENT) [1/3]: Climbing 8° uphill ramp toward yellow STOP SENSOR BOX (Y=8..12.5m)...';
+          if (state.y >= 10.2) state.ka41Phase = 1;
+        } else if (state.ka41Phase === 1) {
+          speed = 0;
+          state.gradHoldTime += dt;
+          if (state.gradHoldTime >= 2.0) state.gradHoldComplete = true;
+          state.tutorMessage = `TUTOR (KA-41 GRADIENT) [2/3]: Holding brake inside Stop Box (${state.gradHoldTime.toFixed(1)}s / 2.0s)...`;
+          if (state.gradHoldTime >= 2.2) state.ka41Phase = 2;
+        } else if (state.y < 18.0) {
+          speed = 1.5;
+          state.tutorMessage = 'TUTOR (KA-41 GRADIENT) [3/3]: Hold complete! Pulling away uphill past PASS LINE (Y=17.5m) with 0 rollback!';
+        } else {
+          speed = 0;
+          state.ka41Wait += dt;
+          state.tutorMessage = 'TUTOR (KA-41 GRADIENT): ADTT PASS! Uphill stop-and-go completed cleanly. Restarting...';
+          if (state.ka41Wait >= 2.2) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        }
+      }
+    }
+
+    steerTowards(targetSteer, dt);
+    return { speed, dir };
+  }
+
+  function getPerimeterPoints(cx, cy, h) {
+    const corners = getCarCorners(cx, cy, h); // [FL, FR, RR, RL]
+    const names = ['Front-Left', 'Front-Right', 'Rear-Right', 'Rear-Left'];
+    const edgeNames = ['Front', 'Right', 'Rear', 'Left'];
+    const pts = corners.map((c, i) => ({
+      x: c.x, y: c.y, name: names[i], side: (i === 0 || i === 3) ? 'L' : 'R'
+    }));
+    for (let i = 0; i < 4; i++) {
+      const a = corners[i], b = corners[(i + 1) % 4];
+      for (const f of [0.25, 0.5, 0.75]) {
+        let side = 'M';
+        if (i === 1) side = 'R';
+        else if (i === 3) side = 'L';
+        else if (i === 0) side = f < 0.5 ? 'L' : (f > 0.5 ? 'R' : 'M');
+        else if (i === 2) side = f < 0.5 ? 'R' : (f > 0.5 ? 'L' : 'M');
+        pts.push({
+          x: a.x + (b.x - a.x) * f,
+          y: a.y + (b.y - a.y) * f,
+          name: edgeNames[i] + ' side',
+          side
+        });
+      }
+    }
+    return pts;
+  }
+
+  function rectHitsCar(r, cx, cy, h) {
+    for (const p of getPerimeterPoints(cx, cy, h)) {
+      if (pointInRect(p.x, p.y, r)) return true;
+    }
+    return false;
+  }
+
+  function stepPhysics(dt) {
+    if (state.mode === 'traffic') {
+      if (state.role === 'tutor') {
+        state.trafficTime += dt;
+      } else {
+        const nextTc = getTrafficState(state.trafficTime + dt);
+        const suvRect = { x1: 0.75, y1: nextTc.sideY, x2: 2.55, y2: nextTc.sideY + 4.2 };
+        if (!rectHitsCar(suvRect, state.x, state.y, state.heading)) {
+          state.trafficTime += dt;
+        }
+        const curTc = getTrafficState(state.trafficTime);
+        if (curTc.leadY - state.y > 18 || state.trafficTime > 24) {
+          if (state.y < 3.5) state.trafficTime = 0;
+          else resetScenario(true);
+        }
+      }
+    } else if (state.mode === 'narrowroad') {
+      if (state.role === 'tutor') {
+        state.trafficTime += dt;
+      } else {
+        const nextAutoY = Math.max(16.5, 26.0 - (state.trafficTime + dt) * 1.2);
+        const autoRect = { x1: 1.15, y1: nextAutoY, x2: 2.18, y2: nextAutoY + 3.0 };
+        if (!rectHitsCar(autoRect, state.x, state.y, state.heading)) {
+          state.trafficTime += dt;
+        }
+      }
+    }
+
+    let targetSpeed = 0;
+    if (state.role === 'tutor') {
+      const res = stepTutor(dt);
+      targetSpeed = res.speed * res.dir;
+    } else {
+      // Driver manual control
+      if (state.keys['ArrowLeft'] || state.keys['KeyA']) {
+        state.steerDeg = Math.max(-CAR.maxSteerWheelDeg, state.steerDeg - state.steerRate * dt);
+      }
+      if (state.keys['ArrowRight'] || state.keys['KeyD']) {
+        state.steerDeg = Math.min(CAR.maxSteerWheelDeg, state.steerDeg + state.steerRate * dt);
+      }
+      const dirCmd = (state.moving && state.speedKmh > 0) ? (state.gear === 'D' ? 1 : -1) : 0;
+      targetSpeed = (state.speedKmh / 3.6) * dirCmd;
+      if (state.mode === 'ka41' && state.ka41Stage === 'grad' && state.y > 3.0 && state.y < 16.5 && state.moving && state.speedKmh === 0 && state.gear === 'D') {
+        targetSpeed = -0.6; // Gentle uphill rollback if moving with 0 km/h throttle
+      }
+    }
+
+    // Smooth speed inertia (accel = 2.5 m/s^2, brake = 4.5 m/s^2)
+    const speedDiff = targetSpeed - state.actualSpeed;
+    const isBraking = Math.abs(targetSpeed) < Math.abs(state.actualSpeed) ||
+      (targetSpeed !== 0 && state.actualSpeed !== 0 && Math.sign(targetSpeed) !== Math.sign(state.actualSpeed));
+    const accelRate = isBraking ? 4.5 : 2.5;
+    if (Math.abs(speedDiff) <= accelRate * dt) state.actualSpeed = targetSpeed;
+    else state.actualSpeed += Math.sign(speedDiff) * accelRate * dt;
+
+    const speed = state.actualSpeed;
+    const dir = Math.sign(speed);
+
+    if (Math.abs(speed) > 0.001) {
+      const tireRad = steerDegToTireRad(state.steerDeg);
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+
+      const dHeading = (speed / CAR.wheelbase) * Math.tan(tireRad) * dt;
+      const newH = state.heading + dHeading;
+      const newRx = rx + speed * Math.sin(state.heading + dHeading * 0.5) * dt;
+      const newRy = ry + speed * Math.cos(state.heading + dHeading * 0.5) * dt;
+      const candX = newRx + Math.sin(newH) * REAR_TO_CENTER;
+      const candY = newRy + Math.cos(newH) * REAR_TO_CENTER;
+
+      // Realistic collision check: if candidate pose hits an obstacle, block penetration in Driver mode!
+      const candHit = evaluatePose(candX, candY, newH);
+      if (candHit.hit && state.role === 'driver') {
+        state.collision = candHit.hit;
+        state.leftClearance = candHit.leftClr;
+        state.rightClearance = candHit.rightClr;
+        state.actualSpeed = 0;
+        state.moving = false;
+        updateMoveUI();
+      } else {
+        state.heading = newH;
+        state.x = candX;
+        state.y = candY;
+        state.collision = candHit.hit;
+        state.leftClearance = candHit.leftClr;
+        state.rightClearance = candHit.rightClr;
+
+        // Optional caster unwind (OFF by default so user mistakes are never hidden)
+        if (state.role === 'driver' && state.autoUnwind && dir > 0 && !wheelDrag.active && !state.keys['ArrowLeft'] && !state.keys['ArrowRight'] && !state.keys['KeyA'] && !state.keys['KeyD']) {
+          const unwindRate = 240 * dt * (Math.abs(speed) / 1.8);
+          if (Math.abs(state.steerDeg) <= unwindRate) state.steerDeg = 0;
+          else state.steerDeg -= Math.sign(state.steerDeg) * unwindRate;
+        }
+
+        // Record tire trails
+        const wp = getWheelPositions(state.x, state.y, state.heading);
+        for (const k of ['fl', 'fr', 'rl', 'rr']) {
+          const arr = state.trails[k];
+          const last = arr[arr.length - 1];
+          if (!last || Math.hypot(wp[k].x - last.x, wp[k].y - last.y) > 0.15) {
+            arr.push(wp[k]);
+            if (arr.length > 140) arr.shift();
+          }
+        }
+      }
+    } else {
+      const cur = evaluatePose(state.x, state.y, state.heading);
+      state.collision = cur.hit;
+      state.leftClearance = cur.leftClr;
+      state.rightClearance = cur.rightClr;
+    }
+
+    updateKa41Sensors(dt);
+    updateWheelUI();
+    updateCoach();
+  }
+
+  function updateKa41Sensors(dt) {
+    if (state.mode !== 'ka41') return;
+    if (state.collision && state.adttStatus !== 'FAIL' && state.adttStatus !== 'PASS') {
+      state.adttStatus = 'FAIL';
+      state.adttMessage = 'ADTT FAIL: ' + state.collision;
+      updateAdttUI();
+      return;
+    }
+    if (state.adttStatus === 'READY' && (Math.abs(state.actualSpeed) > 0.05 || state.moving || state.role === 'tutor')) {
+      state.adttStatus = 'ACTIVE';
+    }
+    if (state.adttStatus === 'FAIL' || state.adttStatus === 'PASS') {
+      updateAdttUI();
+      return;
+    }
+
+    if (state.ka41Stage === 'eight') {
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+      let bestS = state.eightProgress, bestD = Infinity;
+      for (let ds = -0.05; ds <= 0.35; ds += 0.02) {
+        const p = getEightPt(state.eightProgress + ds);
+        const d = Math.hypot(p.x - rx, p.y - ry);
+        if (d < bestD) { bestD = d; bestS = state.eightProgress + ds; }
+      }
+      if (bestD < 3.0) state.eightProgress = Math.max(state.eightProgress, bestS);
+      if (state.eightProgress >= 4 * Math.PI - 0.12) {
+        state.adttStatus = 'PASS';
+        state.adttMessage = 'ADTT PASS: Figure-8 sensor track completed with 0 hits!';
+      }
+    } else if (state.ka41Stage === 'h') {
+      if (state.adttHPhase === 0 && state.y >= 8.5 && state.x < -2.0) {
+        state.adttHPhase = 1;
+      } else if (state.adttHPhase === 1 && state.x > 2.2 && state.y <= -3.5) {
+        state.adttHPhase = 2;
+      } else if (state.adttHPhase === 2 && state.x > 2.0 && state.y >= 9.0) {
+        state.adttStatus = 'PASS';
+        state.adttMessage = 'ADTT PASS: H-Track forward & reverse completed with 0 hits!';
+      }
+    } else if (state.ka41Stage === 'srev') {
+      if (state.y <= -22.0) {
+        state.adttStatus = 'PASS';
+        state.adttMessage = 'ADTT PASS: S-Reverse corridor completed with 0 hits!';
+      }
+    } else if (state.ka41Stage === 'grad') {
+      if (state.y > 3.0 && state.y < 16.5) {
+        if (state.y > state.gradMaxY) state.gradMaxY = state.y;
+        if (state.gradMaxY - state.y > 0.30) {
+          state.adttStatus = 'FAIL';
+          state.collision = 'ADTT FAIL: Rolled back > 30cm!';
+          state.adttMessage = state.collision;
+          state.actualSpeed = 0;
+          state.moving = false;
+          updateMoveUI();
+          updateAdttUI();
+          return;
+        }
+        if (state.role === 'driver' && state.y >= 8.0 && state.y <= 12.5 && !state.moving && Math.abs(state.actualSpeed) < 0.05) {
+          state.gradHoldTime += dt;
+          if (state.gradHoldTime >= 2.0) state.gradHoldComplete = true;
+        }
+      }
+      if (state.y >= 17.5) {
+        if (state.gradHoldComplete) {
+          state.adttStatus = 'PASS';
+          state.adttMessage = 'ADTT PASS: Uphill stop-and-go passed with 0 rollback!';
+        } else {
+          state.adttStatus = 'FAIL';
+          state.collision = 'ADTT FAIL: Missed 2.0s hold in Stop Sensor Box!';
+          state.adttMessage = state.collision;
+        }
+      }
+    }
+    updateAdttUI();
+  }
+
+  function pointInRect(px, py, r) {
+    return px >= r.x1 && px <= r.x2 && py >= r.y1 && py <= r.y2;
+  }
+
+  function evaluatePose(cx, cy, h) {
+    const obs = getObstacles(state.mode);
+    const pts = getPerimeterPoints(cx, cy, h);
+    const ch = Math.cos(h), sh = Math.sin(h);
+    const maxLon = CAR.length * 0.65;
+
+    let hit = null;
+    let leftClr = Infinity, rightClr = Infinity;
+
+    for (const o of obs) {
+      if (o.type === 'cone') {
+        const oLy = (o.x - cx) * sh + (o.y - cy) * ch;
+        const inLon = Math.abs(oLy) <= maxLon;
+        for (const p of pts) {
+          const d = Math.hypot(p.x - o.x, p.y - o.y) - o.r;
+          if (d < 0 && !hit) hit = `${p.name} clipped Cone!`;
+          if (inLon) {
+            if (p.side === 'L' && d < leftClr) leftClr = d;
+            if (p.side === 'R' && d < rightClr) rightClr = d;
+          }
+        }
+      } else {
+        for (const p of pts) {
+          if (pointInRect(p.x, p.y, o)) {
+            if (!hit) hit = `${p.name} hit ${o.label}!`;
+            const pLy = (p.x - cx) * sh + (p.y - cy) * ch;
+            if (Math.abs(pLy) <= maxLon) {
+              if (p.side === 'L') leftClr = 0;
+              else if (p.side === 'R') rightClr = 0;
+            }
+          } else {
+            const qx = Math.max(o.x1, Math.min(p.x, o.x2));
+            const qy = Math.max(o.y1, Math.min(p.y, o.y2));
+            const qLy = (qx - cx) * sh + (qy - cy) * ch;
+            if (Math.abs(qLy) <= maxLon) {
+              const d = Math.hypot(p.x - qx, p.y - qy);
+              if (p.side === 'L' && d < leftClr) leftClr = d;
+              if (p.side === 'R' && d < rightClr) rightClr = d;
+            }
+          }
+        }
+      }
+    }
+    return { hit, leftClr, rightClr };
+  }
+
+  function updateCoach() {
+    const lTxt = (state.leftClearance === undefined || state.leftClearance === Infinity) ? '--' : Math.round(state.leftClearance * 100) + 'cm';
+    const rTxt = (state.rightClearance === undefined || state.rightClearance === Infinity) ? '--' : Math.round(state.rightClearance * 100) + 'cm';
+    metricsText.textContent = `L: ${lTxt} | R: ${rTxt}`;
+
+    if (state.collision) {
+      coachBar.className = 'coach alert';
+      coachText.textContent = state.collision + ' Blocked! Switch to R (Rev) or steer away / Reset to see why.';
+      return;
+    }
+
+    if (state.role === 'tutor') {
+      coachBar.className = 'coach tutor-banner';
+      coachText.textContent = state.tutorMessage || 'TUTOR MODE: Watching automated demo...';
+      return;
+    }
+
+    coachBar.className = 'coach';
+    state.recommendedSteer = null;
+    if (state.mode === 'lab') {
+      const turns = Math.abs(state.steerDeg / 360).toFixed(2);
+      const radius = Math.abs(state.steerDeg) < 5 ? '∞' : (CAR.wheelbase / Math.tan(Math.abs(steerDegToTireRad(state.steerDeg)))).toFixed(1) + 'm';
+      coachText.textContent = `Steer ${turns} turns → Turn radius ≈ ${radius}. Keep Left (Indian RHD). Watch amber rear-inside cut-in!`;
+    } else if (state.mode === 'leftturn') {
+      if (state.y < 6.05 && state.heading > -0.2) {
+        state.recommendedSteer = 0;
+        coachText.textContent = 'LEFT TURN: Stay left until Left Mirror nears green line (Y=8m).';
+      } else if (state.heading > -1.25) {
+        state.recommendedSteer = -520;
+        coachText.textContent = 'LEFT TURN: Turn ~1.4 turns Left (-520° — see green target on gauge)!';
+      } else {
+        state.recommendedSteer = 0;
+        coachBar.className = 'coach success';
+        coachText.textContent = 'LEFT TURN: Unwind smoothly to 0°!';
+      }
+    } else if (state.mode === 'rightturn') {
+      if (state.y < 8.55 && state.heading < 0.2) {
+        state.recommendedSteer = 0;
+        coachText.textContent = 'RIGHT TURN: Pull into intersection to cyan line before turning!';
+      } else if (state.heading < 1.25) {
+        state.recommendedSteer = 460;
+        coachText.textContent = 'RIGHT TURN: Turn ~1.3 turns Right (+460° — see green target on gauge)!';
+      } else {
+        state.recommendedSteer = 0;
+        coachBar.className = 'coach success';
+        coachText.textContent = 'RIGHT TURN: Unwind smoothly to 0°!';
+      }
+    } else if (state.mode === 'narrow') {
+      coachText.textContent = 'LEFT JUDGMENT: Keep Blue Dot (left tire) clear of parked obstacles on the left!';
+    } else if (state.mode === 'rightjudge') {
+      coachText.textContent = 'RIGHT JUDGMENT: Keep Green Dot (right tire) clear of the Right Tempo & Parked SUV!';
+    } else if (state.mode === 'lanechange') {
+      coachText.textContent = 'LANE CHANGE: Use gentle steering (30°–70°, NOT 180°!) to glide past Slow Truck and back left.';
+    } else if (state.mode === 'narrowroad') {
+      coachText.textContent = 'NARROW ROAD (4.4m): Use Blue Dot (left) & Green Dot (right) together at slow speed (4–6 km/h).';
+    } else if (state.mode === 'traffic') {
+      coachText.textContent = 'BUMPER TRAFFIC: Creep slowly! Stop ~1.2–1.5m behind Lead Car (red = braking) & stay clear of Right SUV.';
+    } else if (state.mode === 'uturn') {
+      coachText.textContent = 'U-TURN: Pull past median tip (Y=6m), then use Full Lock Right (+540°) to swing around cleanly.';
+    } else if (state.mode === 'reversebay') {
+      coachText.textContent = 'REVERSE BAY: Steer Left to swing rear into the 2.6m left bay (-2.6m), then straighten to 0°! Watch Rear View & ORVMs.';
+    } else if (state.mode === 'ka41') {
+      if (state.adttStatus === 'PASS') {
+        coachBar.className = 'coach success';
+        coachText.textContent = state.adttMessage || 'ADTT PASS! Stage completed cleanly.';
+      } else if (state.ka41Stage === 'eight') {
+        const pct = Math.min(100, Math.round((state.eightProgress / (4 * Math.PI)) * 100));
+        coachText.textContent = `KA-41 FIGURE-8 (${pct}%): Trace bottom loop CCW -> crossover -> top loop CW -> return to start without hitting sensor poles.`;
+      } else if (state.ka41Stage === 'h') {
+        const msgs = [
+          'KA-41 H-TRACK [1/3]: Drive forward up Left arm to Top-Left sensor box (Y >= 8.5m).',
+          'KA-41 H-TRACK [2/3]: Shift to R (Rev) and reverse across crossbar into Bottom-Right arm (Y <= -3.5m).',
+          'KA-41 H-TRACK [3/3]: Shift to D (Fwd) and exit cleanly up Right arm (Y >= 9.0m)!'
+        ];
+        coachText.textContent = msgs[Math.min(2, state.adttHPhase)];
+      } else if (state.ka41Stage === 'srev') {
+        coachText.textContent = 'KA-41 S-REVERSE: Keep R (Rev) selected and back smoothly through the 3.6m winding S-corridor to Y <= -22m.';
+      } else if (state.ka41Stage === 'grad') {
+        if (state.gradHoldComplete) {
+          coachBar.className = 'coach success';
+          coachText.textContent = 'HOLD COMPLETE! Tap START MOVE cleanly to pull away uphill past Y=17.5m (do not roll back > 30cm)!';
+        } else if (state.y >= 8.0 && state.y <= 12.5) {
+          coachText.textContent = `KA-41 GRADIENT: Inside Stop Sensor Box! Tap STOP & hold brake (${state.gradHoldTime.toFixed(1)}s / 2.0s)...`;
+        } else {
+          coachText.textContent = 'KA-41 GRADIENT (8° UPHILL): Drive into yellow Stop Box (Y=8..12.5m), STOP for 2.0s, then pull away uphill!';
+        }
+      }
+    }
+  }
+
+  // === RENDER TOP-DOWN VIEW ===
+  function renderTopDown() {
+    const w = topCanvas.clientWidth, h = topCanvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+    if (topCanvas.width !== w * dpr || topCanvas.height !== h * dpr) {
+      topCanvas.width = w * dpr; topCanvas.height = h * dpr;
+    }
+    const ctx = topCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, h);
+
+    const ppm = Math.min(w, h) / 18; // ~18m visible
+    // Camera centered ahead of car
+    const camX = state.x;
+    const camY = state.y + 2.5;
+
+    function toScr(wx, wy) {
+      return {
+        x: w / 2 + (wx - camX) * ppm,
+        y: h / 2 - (wy - camY) * ppm
+      };
+    }
+
+    // Grid
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1;
+    const minGX = Math.floor(camX - w / (2 * ppm));
+    const maxGX = Math.ceil(camX + w / (2 * ppm));
+    const minGY = Math.floor(camY - h / (2 * ppm));
+    const maxGY = Math.ceil(camY + h / (2 * ppm));
+    for (let gx = minGX; gx <= maxGX; gx += 2) {
+      const p = toScr(gx, 0);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, h); ctx.stroke();
+    }
+    for (let gy = minGY; gy <= maxGY; gy += 2) {
+      const p = toScr(0, gy);
+      ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(w, p.y); ctx.stroke();
+    }
+
+    // Mode-specific road markings & visual guidance
+    if (state.mode === 'lab') {
+      // Practice road strip + Swift 4.8m turning circle reference
+      ctx.fillStyle = '#1e293b';
+      const rtl = toScr(-3.6, 22), rbr = toScr(3.6, -8);
+      ctx.fillRect(rtl.x, rtl.y, rbr.x - rtl.x, rbr.y - rtl.y);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      const c1 = toScr(0, -8), c2 = toScr(0, 22);
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+      ctx.setLineDash([]);
+      const o = toScr(0, 0);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.arc(o.x, o.y, 4.8 * ppm, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (state.mode === 'leftturn' || state.mode === 'rightturn') {
+      // Asphalt
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-3.6, 30), br = toScr(3.6, -15);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      const ctl = toScr(-20, 15), cbr = toScr(20, 8);
+      ctx.fillRect(ctl.x, ctl.y, cbr.x - ctl.x, cbr.y - ctl.y);
+      // Centerlines (dashed yellow)
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      let p1 = toScr(0, -15), p2 = toScr(0, 8);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      p1 = toScr(0, 15); p2 = toScr(0, 30);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      p1 = toScr(-20, 11.5); p2 = toScr(-3.6, 11.5);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      p1 = toScr(3.6, 11.5); p2 = toScr(20, 11.5);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Indian RHD Lane Label
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.font = 'bold 10px sans-serif';
+      const lbl = toScr(-3.1, 3.0);
+      ctx.fillText('KEEP LEFT', lbl.x, lbl.y);
+
+      if (state.mode === 'leftturn') {
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.75)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+        p1 = toScr(-3.6, 8.0); p2 = toScr(0, 8.0);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI / 2 + 0.01; a += 0.05) {
+          const aa = Math.min(Math.PI / 2, a);
+          const gx = -5.7 + 3.9 * Math.cos(aa);
+          const gy = 5.8 + 3.9 * Math.sin(aa);
+          const s = toScr(gx, gy);
+          if (a === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+        p1 = toScr(-3.6, 11.0); p2 = toScr(0, 11.0);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI / 2 + 0.01; a += 0.05) {
+          const aa = Math.min(Math.PI / 2, a);
+          const gx = 3.85 - 5.05 * Math.cos(aa);
+          const gy = 8.2 + 5.05 * Math.sin(aa);
+          const s = toScr(gx, gy);
+          if (a === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    } else if (state.mode === 'narrow' || state.mode === 'rightjudge') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-2.4, 45), br = toScr(2.4, -10);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 8]);
+      const c1 = toScr(0, -10), c2 = toScr(0, 45);
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (state.mode === 'lanechange') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-4.5, 55), br = toScr(1.5, -10);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.setLineDash([12, 12]);
+      const c1 = toScr(-1.5, -10), c2 = toScr(-1.5, 55);
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (state.mode === 'narrowroad') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-2.2, 45), br = toScr(2.2, -10);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    } else if (state.mode === 'traffic') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-3.6, 65), br = toScr(3.6, -10);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      const c1 = toScr(0, -10), c2 = toScr(0, 65);
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (state.mode === 'uturn') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-4.0, 35), br = toScr(7.5, -15);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    } else if (state.mode === 'reversebay') {
+      ctx.fillStyle = '#1e293b';
+      const tl = toScr(-4.2, 20), br = toScr(4.0, -15);
+      ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      const c1 = toScr(0, -15), c2 = toScr(0, 20);
+      ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+      // Reverse bay dashed box (2.6m wide)
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      const bt = toScr(-3.9, -2.0), bb = toScr(-1.3, -6.8);
+      ctx.strokeRect(bt.x, bt.y, bb.x - bt.x, bb.y - bt.y);
+      ctx.setLineDash([]);
+    } else if (state.mode === 'ka41') {
+      if (state.ka41Stage === 'eight') {
+        // Asphalt Figure-8 rings (R_in=3.9 to R_out=8.1)
+        ctx.fillStyle = '#1e293b';
+        for (const cy of [6.0, 18.0]) {
+          const c = toScr(0, cy);
+          ctx.beginPath(); ctx.arc(c.x, c.y, 8.1 * ppm, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#0f172a';
+        for (const cy of [6.0, 18.0]) {
+          const c = toScr(0, cy);
+          ctx.beginPath(); ctx.arc(c.x, c.y, 3.9 * ppm, 0, Math.PI * 2); ctx.fill();
+        }
+        // Dashed yellow centerline Figure-8 loop
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        for (let s = 0; s <= 4 * Math.PI + 0.05; s += 0.08) {
+          const p = getEightPt(s);
+          const sc = toScr(p.x, p.y);
+          if (s === 0) ctx.moveTo(sc.x, sc.y); else ctx.lineTo(sc.x, sc.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Start/Finish sensor line at (0,0)
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+        const sf1 = toScr(0, -2.0), sf2 = toScr(0, 2.0);
+        ctx.beginPath(); ctx.moveTo(sf1.x, sf1.y); ctx.lineTo(sf2.x, sf2.y); ctx.stroke();
+      } else if (state.ka41Stage === 'h') {
+        ctx.fillStyle = '#1e293b';
+        const lArm = toScr(-5.4, 14.0), lBr = toScr(-2.2, -8.0);
+        ctx.fillRect(lArm.x, lArm.y, lBr.x - lArm.x, lBr.y - lArm.y);
+        const rArm = toScr(2.2, 14.0), rBr = toScr(5.4, -8.0);
+        ctx.fillRect(rArm.x, rArm.y, rBr.x - rArm.x, rBr.y - rArm.y);
+        const xBar = toScr(-5.4, 7.2), xBr = toScr(5.4, -2.2);
+        ctx.fillRect(xBar.x, xBar.y, xBr.x - xBar.x, xBr.y - xBar.y);
+        // Sensor boxes: Top-Left (yellow), Bottom-Right (cyan), Top-Right PASS (green)
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        const tl1 = toScr(-5.2, 11.5), tl2 = toScr(-2.4, 8.5);
+        ctx.strokeRect(tl1.x, tl1.y, tl2.x - tl1.x, tl2.y - tl1.y);
+        ctx.strokeStyle = '#38bdf8';
+        const br1 = toScr(2.4, -3.5), br2 = toScr(5.2, -6.5);
+        ctx.strokeRect(br1.x, br1.y, br2.x - br1.x, br2.y - br1.y);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+        const p1 = toScr(2.2, 9.0), p2 = toScr(5.4, 9.0);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      } else if (state.ka41Stage === 'srev') {
+        // Winding asphalt ribbon
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.7 * ppm; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let y = 4.0; y >= -26.0; y -= 0.5) {
+          const s = toScr(srevCx(y), y);
+          if (y === 4.0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        for (let y = 4.0; y >= -26.0; y -= 0.5) {
+          const s = toScr(srevCx(y), y);
+          if (y === 4.0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+        const cxEnd = srevCx(-22.0);
+        const f1 = toScr(cxEnd - 1.85, -22.0), f2 = toScr(cxEnd + 1.85, -22.0);
+        ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(f2.x, f2.y); ctx.stroke();
+      } else if (state.ka41Stage === 'grad') {
+        ctx.fillStyle = '#1e293b';
+        const tl = toScr(-2.2, 24), br = toScr(2.2, -4);
+        ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        // Uphill chevrons & label
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        const lbl = toScr(0, 5.0);
+        ctx.fillText('▲ 8° UPHILL RAMP ▲', lbl.x, lbl.y);
+        ctx.textAlign = 'left';
+        // Yellow STOP SENSOR BOX (Y=8..12.5)
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        const sb1 = toScr(-2.1, 12.5), sb2 = toScr(2.1, 8.0);
+        ctx.fillRect(sb1.x, sb1.y, sb2.x - sb1.x, sb2.y - sb1.y);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+        ctx.strokeRect(sb1.x, sb1.y, sb2.x - sb1.x, sb2.y - sb1.y);
+        ctx.setLineDash([]);
+        // Green PASS LINE (Y=17.5)
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3.5;
+        const g1 = toScr(-2.2, 17.5), g2 = toScr(2.2, 17.5);
+        ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.stroke();
+      }
+    }
+
+    // Obstacles
+    for (const o of getObstacles(state.mode)) {
+      if (o.type === 'cone') {
+        const p = toScr(o.x, o.y);
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4, o.r * ppm), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else {
+        const tl = toScr(o.x1, o.y2), br = toScr(o.x2, o.y1);
+        ctx.fillStyle = o.type === 'curb' ? '#334155' : (o.color || '#64748b');
+        ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        ctx.strokeStyle = o.type === 'curb' ? '#475569' : '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      }
+    }
+
+    // Tire Trails
+    const trailColors = { fl: 'rgba(56,189,248,0.35)', fr: 'rgba(56,189,248,0.35)', rl: 'rgba(245,158,11,0.45)', rr: 'rgba(245,158,11,0.45)' };
+    for (const k of ['fl', 'fr', 'rl', 'rr']) {
+      const arr = state.trails[k];
+      if (arr.length < 2) continue;
+      ctx.strokeStyle = trailColors[k];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      arr.forEach((pt, i) => {
+        const s = toScr(pt.x, pt.y);
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      });
+      ctx.stroke();
+    }
+
+    // Projected Turning Arcs
+    if (state.showArcs) {
+      drawProjectedArcs(ctx, toScr, ppm);
+    }
+
+    // Draw Swift Body
+    const cScr = toScr(state.x, state.y);
+    ctx.save();
+    ctx.translate(cScr.x, cScr.y);
+    ctx.rotate(state.heading);
+
+    const cw = CAR.width * ppm, cl = CAR.length * ppm;
+    // Body shadow & shell
+    ctx.fillStyle = state.collision ? '#ef4444' : '#e2e8f0';
+    roundRect(ctx, -cw / 2, -cl / 2, cw, cl, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Windshield & rear glass
+    ctx.fillStyle = '#1e293b';
+    roundRect(ctx, -cw * 0.4, -cl * 0.16, cw * 0.8, cl * 0.22, 4); ctx.fill(); // front windshield
+    roundRect(ctx, -cw * 0.38, cl * 0.24, cw * 0.76, cl * 0.16, 3); ctx.fill(); // rear glass
+
+    // ORVMs (Side mirrors)
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-cw / 2 - 4, -cl * 0.12, 4, 8);
+    ctx.fillRect(cw / 2, -cl * 0.12, 4, 8);
+
+    // Driver head indicator on RIGHT side (RHD)
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(CAR.driverOffsetX * ppm, 0.1 * ppm, 0.18 * ppm, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tires (rotating front tires!)
+    const ht = (CAR.track / 2) * ppm;
+    const fy = -(CAR.wheelbase - REAR_TO_CENTER) * ppm;
+    const ry = REAR_TO_CENTER * ppm;
+    const tireRad = steerDegToTireRad(state.steerDeg);
+    drawTire(ctx, -ht, fy, tireRad, ppm, '#38bdf8');
+    drawTire(ctx, ht, fy, tireRad, ppm, '#38bdf8');
+    drawTire(ctx, -ht, ry, 0, ppm, '#f59e0b');
+    drawTire(ctx, ht, ry, 0, ppm, '#f59e0b');
+
+    ctx.restore();
+  }
+
+  function drawTire(ctx, x, y, ang, ppm, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#020617';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    const tw = 0.22 * ppm, tl = 0.56 * ppm;
+    ctx.fillRect(-tw / 2, -tl / 2, tw, tl);
+    ctx.strokeRect(-tw / 2, -tl / 2, tw, tl);
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawProjectedArcs(ctx, toScr, ppm) {
+    // Simulate forward or reverse ghost path
+    const simDir = state.gear === 'D' ? 1 : -1;
+    const tireRad = steerDegToTireRad(state.steerDeg);
+    const ptsOuterFront = [], ptsInnerRear = [], ptsOuterBumper = [];
+    let sx = state.x, sy = state.y, sh = state.heading;
+    const stepDt = 0.15, steps = 16;
+    const simSpeed = 2.2 * simDir;
+
+    for (let i = 0; i <= steps; i++) {
+      const wp = getWheelPositions(sx, sy, sh);
+      const corners = getCarCorners(sx, sy, sh);
+      ptsOuterFront.push(state.steerDeg <= 0 ? wp.fr : wp.fl);
+      ptsInnerRear.push(state.steerDeg <= 0 ? wp.rl : wp.rr);
+      ptsOuterBumper.push(state.steerDeg <= 0 ? corners[1] : corners[0]);
+
+      const rx = sx - Math.sin(sh) * REAR_TO_CENTER;
+      const ry = sy - Math.cos(sh) * REAR_TO_CENTER;
+      const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+      sh += dH;
+      const nRx = rx + simSpeed * Math.sin(sh) * stepDt;
+      const nRy = ry + simSpeed * Math.cos(sh) * stepDt;
+      sx = nRx + Math.sin(sh) * REAR_TO_CENTER;
+      sy = nRy + Math.cos(sh) * REAR_TO_CENTER;
+    }
+
+    const drawPath = (arr, color, dash) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      arr.forEach((p, i) => {
+        const s = toScr(p.x, p.y);
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    drawPath(ptsOuterFront, 'rgba(56, 189, 248, 0.85)', []);
+    drawPath(ptsInnerRear, 'rgba(245, 158, 11, 0.9)', []);
+    drawPath(ptsOuterBumper, 'rgba(255, 255, 255, 0.5)', [4, 4]);
+  }
+
+  function hexToRgba(hex, alpha) {
+    if (!hex || !hex.startsWith('#') || (hex.length !== 7 && hex.length !== 4)) {
+      return `rgba(148, 163, 184, ${alpha})`;
+    }
+    let r, g, b;
+    if (hex.length === 4) {
+      r = parseInt(hex[1] + hex[1], 16);
+      g = parseInt(hex[2] + hex[2], 16);
+      b = parseInt(hex[3] + hex[3], 16);
+    } else {
+      r = parseInt(hex.slice(1, 3), 16);
+      g = parseInt(hex.slice(3, 5), 16);
+      b = parseInt(hex.slice(5, 7), 16);
+    }
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  // === RENDER COCKPIT (DRIVER'S SEAT RHD / REVERSE PERSPECTIVE) ===
+  function renderCockpit() {
+    const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+    if (cockpitCanvas.width !== w * dpr || cockpitCanvas.height !== h * dpr) {
+      cockpitCanvas.width = w * dpr; cockpitCanvas.height = h * dpr;
+    }
+    const ctx = cockCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const isRev = state.gear === 'R';
+    if (cockpitLabel) {
+      cockpitLabel.textContent = isRev ? 'Rear View (Reverse Gear R)' : "Driver's Seat View (Right-Hand Drive)";
+    }
+
+    // Sky & Ground horizon
+    const horizonY = h * 0.42;
+    ctx.fillStyle = '#0c192c';
+    ctx.fillRect(0, 0, w, horizonY);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Camera is at driver eye (D) or rear cabin looking backward (R)
+    const camHeading = isRev ? (state.heading + Math.PI) : state.heading;
+    const eyeWorld = isRev
+      ? localToWorld(0, -1.15, state.x, state.y, state.heading)
+      : localToWorld(CAR.driverOffsetX, -0.1, state.x, state.y, state.heading);
+    const eyeH = isRev ? 1.15 : 1.18;
+    const focal = w * 0.78;
+    const ch = Math.cos(camHeading), sh = Math.sin(camHeading);
+
+    function worldToCam(wx, wy, wz = 0) {
+      const dx = wx - eyeWorld.x;
+      const dy = wy - eyeWorld.y;
+      // Rotate into camera-local space (camX = right, camZ = forward)
+      const camX = dx * ch - dy * sh;
+      const camZ = dx * sh + dy * ch;
+      const camY = wz - eyeH;
+      return { x: camX, y: camY, z: camZ };
+    }
+
+    function project(c) {
+      if (c.z <= 0.2) return null;
+      return {
+        x: w / 2 + (c.x / c.z) * focal,
+        y: horizonY - (c.y / c.z) * focal
+      };
+    }
+
+    // Draw perspective road surface, lane lines, and guidance on the ground
+    function drawWorldLine3D(x1, y1, x2, y2, color, width = 2) {
+      const steps = 10;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const c = worldToCam(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 0);
+        if (c.z > 0.35 && c.z < 45) {
+          const p = project(c);
+          if (p) {
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+        }
+      }
+      if (started) ctx.stroke();
+    }
+
+    // Road edges & yellow centerlines per mode
+    if (state.mode === 'lab') {
+      drawWorldLine3D(-3.6, -10, -3.6, 30, '#94a3b8', 2.5);
+      drawWorldLine3D(3.6, -10, 3.6, 30, '#94a3b8', 2.5);
+      for (let y = -8; y < 28; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
+    } else if (state.mode === 'leftturn' || state.mode === 'rightturn') {
+      drawWorldLine3D(-3.6, -15, -3.6, 8, '#cbd5e1', 3);
+      drawWorldLine3D(3.6, -15, 3.6, 8, '#cbd5e1', 3);
+      drawWorldLine3D(-3.6, 15, -3.6, 30, '#cbd5e1', 3);
+      drawWorldLine3D(3.6, 15, 3.6, 30, '#cbd5e1', 3);
+      drawWorldLine3D(-20, 8, -3.6, 8, '#cbd5e1', 3);
+      drawWorldLine3D(-20, 15, -3.6, 15, '#cbd5e1', 3);
+      drawWorldLine3D(3.6, 8, 20, 8, '#cbd5e1', 3);
+      drawWorldLine3D(3.6, 15, 20, 15, '#cbd5e1', 3);
+      for (let y = -14; y < 7; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
+      for (let y = 16; y < 29; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
+      for (let x = -18; x < -4; x += 3) drawWorldLine3D(x, 11.5, x + 1.5, 11.5, '#facc15', 2);
+      for (let x = 4; x < 18; x += 3) drawWorldLine3D(x, 11.5, x + 1.5, 11.5, '#facc15', 2);
+      if (state.mode === 'leftturn') {
+        drawWorldLine3D(-3.6, 8.0, 0, 8.0, 'rgba(34, 197, 94, 0.9)', 3);
+      } else {
+        drawWorldLine3D(-3.6, 11.0, 0, 11.0, 'rgba(56, 189, 248, 0.9)', 3);
+      }
+    } else if (state.mode === 'narrow' || state.mode === 'rightjudge') {
+      drawWorldLine3D(-2.4, -10, -2.4, 45, '#cbd5e1', 3);
+      drawWorldLine3D(2.4, -10, 2.4, 45, '#cbd5e1', 3);
+      for (let y = -8; y < 44; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#64748b', 1.5);
+    } else if (state.mode === 'lanechange') {
+      drawWorldLine3D(-4.5, -10, -4.5, 55, '#cbd5e1', 3);
+      drawWorldLine3D(1.5, -10, 1.5, 55, '#cbd5e1', 3);
+      for (let y = -8; y < 53; y += 4) drawWorldLine3D(-1.5, y, -1.5, y + 2, '#e2e8f0', 2);
+    } else if (state.mode === 'narrowroad') {
+      drawWorldLine3D(-2.2, -10, -2.2, 45, '#cbd5e1', 3);
+      drawWorldLine3D(2.2, -10, 2.2, 45, '#cbd5e1', 3);
+    } else if (state.mode === 'traffic') {
+      drawWorldLine3D(-3.6, -10, -3.6, 65, '#cbd5e1', 3);
+      drawWorldLine3D(3.6, -10, 3.6, 65, '#cbd5e1', 3);
+      for (let y = -8; y < 63; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
+    } else if (state.mode === 'uturn') {
+      drawWorldLine3D(-4.0, -15, -4.0, 35, '#cbd5e1', 3);
+      drawWorldLine3D(7.5, -15, 7.5, 35, '#cbd5e1', 3);
+    } else if (state.mode === 'reversebay') {
+      drawWorldLine3D(-4.2, -15, -4.2, 20, '#cbd5e1', 3);
+      drawWorldLine3D(4.0, -15, 4.0, 20, '#cbd5e1', 3);
+      for (let y = -14; y < 19; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
+      drawWorldLine3D(-3.9, -2.0, -1.3, -2.0, '#22c55e', 2.5);
+      drawWorldLine3D(-3.9, -6.8, -1.3, -6.8, '#22c55e', 2.5);
+      drawWorldLine3D(-3.9, -2.0, -3.9, -6.8, '#22c55e', 2.5);
+      drawWorldLine3D(-1.3, -2.0, -1.3, -6.8, '#22c55e', 2.5);
+    } else if (state.mode === 'ka41') {
+      if (state.ka41Stage === 'eight') {
+        for (let s = 0; s < 4 * Math.PI; s += 0.25) {
+          const p1 = getEightPt(s), p2 = getEightPt(s + 0.14);
+          drawWorldLine3D(p1.x, p1.y, p2.x, p2.y, '#facc15', 2);
+        }
+        drawWorldLine3D(0, -2.0, 0, 2.0, '#22c55e', 3);
+      } else if (state.ka41Stage === 'h') {
+        drawWorldLine3D(-5.4, -8, -5.4, 14, '#cbd5e1', 3);
+        drawWorldLine3D(5.4, -8, 5.4, 14, '#cbd5e1', 3);
+        drawWorldLine3D(-5.2, 8.5, -2.4, 8.5, '#facc15', 2.5);
+        drawWorldLine3D(-5.2, 11.5, -2.4, 11.5, '#facc15', 2.5);
+        drawWorldLine3D(2.4, -3.5, 5.2, -3.5, '#38bdf8', 2.5);
+        drawWorldLine3D(2.4, -6.5, 5.2, -6.5, '#38bdf8', 2.5);
+        drawWorldLine3D(2.2, 9.0, 5.4, 9.0, '#22c55e', 3);
+      } else if (state.ka41Stage === 'srev') {
+        for (let y = 2.0; y >= -25.0; y -= 1.0) {
+          const c1 = srevCx(y), c2 = srevCx(y - 0.6);
+          drawWorldLine3D(c1, y, c2, y - 0.6, '#facc15', 2);
+        }
+        const cxEnd = srevCx(-22.0);
+        drawWorldLine3D(cxEnd - 1.85, -22.0, cxEnd + 1.85, -22.0, '#22c55e', 3);
+      } else if (state.ka41Stage === 'grad') {
+        drawWorldLine3D(-2.2, -4, -2.2, 24, '#cbd5e1', 3);
+        drawWorldLine3D(2.2, -4, 2.2, 24, '#cbd5e1', 3);
+        drawWorldLine3D(-2.1, 8.0, 2.1, 8.0, '#facc15', 3);
+        drawWorldLine3D(-2.1, 12.5, 2.1, 12.5, '#facc15', 3);
+        drawWorldLine3D(-2.1, 8.0, -2.1, 12.5, '#facc15', 2.5);
+        drawWorldLine3D(2.1, 8.0, 2.1, 12.5, '#facc15', 2.5);
+        drawWorldLine3D(-2.2, 17.5, 2.2, 17.5, '#22c55e', 3.5);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('8° UPHILL RAMP', w / 2, 22);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // Helper: clip 3D segment to near plane z >= 0.35 so close obstacles never warp/vanish
+    function drawSeg3D(a, b, color, lw = 1.5) {
+      const near = 0.35;
+      let p1 = { ...a }, p2 = { ...b };
+      if (p1.z < near && p2.z < near) return;
+      if (p1.z < near) {
+        const t = (near - p1.z) / (p2.z - p1.z);
+        p1 = { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t, z: near };
+      } else if (p2.z < near) {
+        const t = (near - p2.z) / (p1.z - p2.z);
+        p2 = { x: p2.x + (p1.x - p2.x) * t, y: p2.y + (p1.y - p2.y) * t, z: near };
+      }
+      if (p1.z > 48 && p2.z > 48) return;
+      const s1 = project(p1), s2 = project(p2);
+      if (s1 && s2) {
+        ctx.strokeStyle = color; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+      }
+    }
+
+    // Clip 3D polygon against near plane z >= 0.35
+    function clipPolyNear(pts, near = 0.35) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const aIn = a.z >= near, bIn = b.z >= near;
+        if (aIn) out.push(a);
+        if (aIn !== bIn) {
+          const t = (near - a.z) / (b.z - a.z);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: near });
+        }
+      }
+      return out;
+    }
+
+    function fillFace3D(pts3D, fillStyle, strokeStyle) {
+      const clipped = clipPolyNear(pts3D, 0.35);
+      if (clipped.length < 3) return;
+      if (clipped.every(p => p.z > 48)) return;
+      const scr = clipped.map(project).filter(Boolean);
+      if (scr.length < 3) return;
+      ctx.fillStyle = fillStyle;
+      ctx.beginPath();
+      scr.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    }
+
+    // Depth-sort obstacles back-to-front by distance from eyeWorld
+    const obs = getObstacles(state.mode);
+    const sortedObs = obs.map(o => {
+      let dist;
+      if (o.type === 'cone') {
+        dist = Math.hypot(o.x - eyeWorld.x, o.y - eyeWorld.y);
+      } else {
+        const qx = Math.max(o.x1, Math.min(eyeWorld.x, o.x2));
+        const qy = Math.max(o.y1, Math.min(eyeWorld.y, o.y2));
+        dist = Math.hypot(qx - eyeWorld.x, qy - eyeWorld.y);
+      }
+      return { o, dist };
+    }).sort((a, b) => b.dist - a.dist);
+
+    // Draw obstacles back-to-front with filled translucent 3D faces + near-plane clipping
+    for (const { o } of sortedObs) {
+      if (o.type === 'cone') {
+        const c = worldToCam(o.x, o.y, 0.3);
+        const p = project(c);
+        if (p && c.z >= 0.35 && c.z < 35) {
+          const r = Math.max(3, (0.25 / c.z) * focal);
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.9)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+      } else {
+        const boxH = o.type === 'curb' ? 0.20 : 1.35;
+        const base = [[o.x1, o.y1], [o.x2, o.y1], [o.x2, o.y2], [o.x1, o.y2]];
+        const col = o.type === 'curb' ? '#94a3b8' : (o.color || '#f8fafc');
+        const sideFill = o.type === 'curb' ? 'rgba(51, 65, 85, 0.78)' : hexToRgba(col, 0.72);
+        const topFill = o.type === 'curb' ? 'rgba(71, 85, 105, 0.72)' : hexToRgba(col, 0.55);
+
+        const bCam = base.map(([x, y]) => worldToCam(x, y, 0));
+        const tCam = base.map(([x, y]) => worldToCam(x, y, boxH));
+
+        // Side faces facing eyeWorld
+        const faceVisible = [
+          eyeWorld.y < o.y1, // South
+          eyeWorld.x > o.x2, // East
+          eyeWorld.y > o.y2, // North
+          eyeWorld.x < o.x1  // West
+        ];
+        for (let i = 0; i < 4; i++) {
+          if (!faceVisible[i]) continue;
+          const j = (i + 1) % 4;
+          fillFace3D([bCam[i], bCam[j], tCam[j], tCam[i]], sideFill, col);
+        }
+        // Top face if eye is above boxH
+        if (eyeH > boxH) {
+          fillFace3D([tCam[0], tCam[1], tCam[2], tCam[3]], topFill, col);
+        }
+        // Crisp outline edges
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          drawSeg3D(bCam[i], bCam[j], col, 1.4);
+          drawSeg3D(tCam[i], tCam[j], col, 1.8);
+          drawSeg3D(bCam[i], tCam[i], col, 1.4);
+        }
+      }
+    }
+
+    // Curved X-Ray Tire Guide Lines (D) or Reverse Guideline Arcs (R)
+    const tireRad = steerDegToTireRad(state.steerDeg);
+    if (isRev) {
+      // Reverse guideline arcs projected from rear tires/corners
+      ctx.setLineDash([6, 4]);
+      let sx = state.x, sy = state.y, shSim = state.heading;
+      const stepDt = 0.2, steps = 12, simSpeed = -1.5;
+      let prevRL = null, prevRR = null;
+      for (let i = 0; i <= steps; i++) {
+        const wp = getWheelPositions(sx, sy, shSim);
+        const curRL = worldToCam(wp.rl.x, wp.rl.y, 0);
+        const curRR = worldToCam(wp.rr.x, wp.rr.y, 0);
+        if (prevRL && prevRR) {
+          drawSeg3D(prevRL, curRL, 'rgba(245, 158, 11, 0.9)', 2.5);
+          drawSeg3D(prevRR, curRR, 'rgba(56, 189, 248, 0.9)', 2.5);
+          if (i % 3 === 0) {
+            const barCol = i <= 3 ? 'rgba(239, 68, 68, 0.8)' : (i <= 6 ? 'rgba(245, 158, 11, 0.75)' : 'rgba(34, 197, 94, 0.75)');
+            drawSeg3D(curRL, curRR, barCol, 2);
+          }
+        }
+        prevRL = curRL; prevRR = curRR;
+        const rx = sx - Math.sin(shSim) * REAR_TO_CENTER;
+        const ry = sy - Math.cos(shSim) * REAR_TO_CENTER;
+        const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+        shSim += dH;
+        const nRx = rx + simSpeed * Math.sin(shSim) * stepDt;
+        const nRy = ry + simSpeed * Math.cos(shSim) * stepDt;
+        sx = nRx + Math.sin(shSim) * REAR_TO_CENTER;
+        sy = nRy + Math.cos(shSim) * REAR_TO_CENTER;
+      }
+      ctx.setLineDash([]);
+    } else if (state.showXray) {
+      ctx.setLineDash([6, 4]);
+      let sx = state.x, sy = state.y, shSim = state.heading;
+      const stepDt = 0.25, steps = 12, simSpeed = 2.2;
+      let prevFL = null, prevFR = null;
+      for (let i = 0; i <= steps; i++) {
+        const wp = getWheelPositions(sx, sy, shSim);
+        const curFL = worldToCam(wp.fl.x, wp.fl.y, 0);
+        const curFR = worldToCam(wp.fr.x, wp.fr.y, 0);
+        if (prevFL && prevFR) {
+          drawSeg3D(prevFL, curFL, 'rgba(56, 189, 248, 0.9)', 2.5);
+          drawSeg3D(prevFR, curFR, 'rgba(34, 197, 94, 0.65)', 2.5);
+        }
+        prevFL = curFL; prevFR = curFR;
+        const rx = sx - Math.sin(shSim) * REAR_TO_CENTER;
+        const ry = sy - Math.cos(shSim) * REAR_TO_CENTER;
+        const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+        shSim += dH;
+        const nRx = rx + simSpeed * Math.sin(shSim) * stepDt;
+        const nRy = ry + simSpeed * Math.cos(shSim) * stepDt;
+        sx = nRx + Math.sin(shSim) * REAR_TO_CENTER;
+        sy = nRy + Math.cos(shSim) * REAR_TO_CENTER;
+      }
+      ctx.setLineDash([]);
+    }
+
+    if (!isRev) {
+      // Swift Hood & Dashboard Overlay
+      const hoodTopY = h * 0.72;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.04, h * 0.86);
+      ctx.lineTo(w * 0.16, hoodTopY);
+      ctx.lineTo(w * 0.86, hoodTopY + 4);
+      ctx.lineTo(w * 0.96, h * 0.86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Dashboard (bottom strip) + RHD Steering Wheel on the RIGHT side
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, h * 0.84, w, h * 0.16);
+
+      // RHD Cockpit Steering Wheel on the RIGHT side (x ~ 0.68*w)
+      const swX = w * 0.68, swY = h * 0.90, swR = Math.min(w, h) * 0.14;
+      ctx.save();
+      ctx.translate(swX, swY);
+      ctx.rotate(state.steerDeg * Math.PI / 180);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, swR, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-swR, 0); ctx.lineTo(swR, 0); ctx.moveTo(0, 0); ctx.lineTo(0, swR); ctx.stroke();
+      // Red 12-o'clock rotation marker
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-4, -swR - 4, 8, 9);
+      ctx.restore();
+
+      // A-Pillars
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.06, 0); ctx.lineTo(w * 0.12, h * 0.84); ctx.lineTo(0, h * 0.84); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w * 0.93, 0); ctx.lineTo(w * 0.88, h * 0.84); ctx.lineTo(w, h * 0.84); ctx.fill();
+
+      // Reference Dots on lower windshield/hood without X distortion
+      if (state.showXray) {
+        const leftTireLocalX = -CAR.track / 2 - CAR.driverOffsetX;
+        const rightTireLocalX = CAR.track / 2 - CAR.driverOffsetX;
+        for (const [lx, col] of [[leftTireLocalX, '#38bdf8'], [rightTireLocalX, '#22c55e']]) {
+          const ref = project({ x: lx, y: -eyeH, z: 3.5 });
+          if (ref) {
+            const dotY = Math.min(hoodTopY + 10, ref.y);
+            const zDot = (eyeH * focal) / Math.max(20, dotY - horizonY);
+            const dotX = w / 2 + (lx / zDot) * focal;
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        }
+      }
+    } else {
+      // Rear Camera Bumper Edge
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, h * 0.88, w, h * 0.12);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, h * 0.88); ctx.lineTo(w, h * 0.88); ctx.stroke();
+    }
+
+    // Functional Left & Right ORVMs with live side-proximity indicator bars
+    function drawORVM(ox, oy, ow, oh, clr, sideTag) {
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+      roundRect(ctx, ox, oy, ow, oh, 6); ctx.fill(); ctx.stroke();
+
+      const hasClr = clr !== undefined && clr !== Infinity;
+      const barColor = !hasClr || clr > 0.60 ? '#22c55e' : (clr >= 0.25 ? '#f59e0b' : '#ef4444');
+      const pad = 4;
+      const barH = Math.max(5, oh * 0.26);
+      const maxBarW = Math.max(4, ow - pad * 2);
+      const fillRatio = !hasClr ? 0.25 : Math.max(0.18, Math.min(1, 1 - clr / 1.5));
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(ox + pad, oy + oh - pad - barH, maxBarW, barH);
+      ctx.fillStyle = barColor;
+      ctx.fillRect(ox + pad, oy + oh - pad - barH, maxBarW * fillRatio, barH);
+
+      ctx.fillStyle = barColor;
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      const txt = hasClr ? `${Math.round(clr * 100)}cm` : `${sideTag}: CLR`;
+      ctx.fillText(txt, ox + ow / 2, oy + oh * 0.45);
+      ctx.textAlign = 'left';
+    }
+
+    drawORVM(w * 0.02, h * 0.65, w * 0.11, h * 0.11, state.leftClearance, 'L');
+    drawORVM(w * 0.87, h * 0.65, w * 0.11, h * 0.11, state.rightClearance, 'R');
+  }
+
+  // === STEERING WHEEL TOUCH / MOUSE DRAG ===
+  const wheelDrag = { active: false, lastAngle: 0 };
+
+  function getPointerAngle(e) {
+    const rect = wheelStage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const pt = e.touches ? e.touches[0] : e;
+    return Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
+  }
+
+  function onWheelStart(e) {
+    if (state.role === 'tutor') return;
+    e.preventDefault();
+    try { wheelStage.setPointerCapture(e.pointerId); } catch (_) {}
+    wheelDrag.active = true;
+    wheelDrag.lastAngle = getPointerAngle(e);
+  }
+  function onWheelMove(e) {
+    if (!wheelDrag.active) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = wheelStage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const pt = e.touches ? e.touches[0] : e;
+    if (Math.hypot(pt.clientX - cx, pt.clientY - cy) < 14) return;
+    const ang = Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
+    let delta = ang - wheelDrag.lastAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    wheelDrag.lastAngle = ang;
+    state.steerDeg = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, state.steerDeg + delta));
+    updateWheelUI();
+  }
+  function onWheelEnd() { wheelDrag.active = false; }
+
+  wheelStage.addEventListener('pointerdown', onWheelStart);
+  wheelStage.addEventListener('pointermove', onWheelMove);
+  window.addEventListener('pointermove', onWheelMove);
+  window.addEventListener('pointerup', onWheelEnd);
+  window.addEventListener('pointercancel', onWheelEnd);
+
+  function updateWheelUI() {
+    wheelSvg.style.transform = `rotate(${state.steerDeg}deg)`;
+    const absDeg = Math.abs(Math.round(state.steerDeg));
+    const turns = (absDeg / 360).toFixed(2);
+    const dir = state.steerDeg < -2 ? 'Left' : (state.steerDeg > 2 ? 'Right' : 'Center');
+    const lockTag = absDeg >= 538 ? ' [FULL LOCK 1.5]' : '';
+    steerReadout.textContent = `${absDeg}° ${dir} (${turns} / 1.50 turn)${lockTag}`;
+    const tireDeg = (Math.abs(steerDegToTireRad(state.steerDeg)) * 180 / Math.PI).toFixed(1);
+    wheelAngleSub.innerHTML = `Front Tires: ${tireDeg}° ${dir === 'Center' ? '' : dir[0]} &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;">Tap to Center</a>`;
+
+    // Update linear rotation gauge (-540 to +540)
+    const pct = (state.steerDeg / CAR.maxSteerWheelDeg) * 50; // -50 to +50
+    if (pct >= 0) {
+      steerMeterFill.style.left = '50%';
+      steerMeterFill.style.width = pct + '%';
+    } else {
+      steerMeterFill.style.left = (50 + pct) + '%';
+      steerMeterFill.style.width = (-pct) + '%';
+    }
+    if (state.recommendedSteer !== null && state.recommendedSteer !== undefined) {
+      steerMeterTarget.style.display = 'block';
+      steerMeterTarget.style.left = (50 + (state.recommendedSteer / CAR.maxSteerWheelDeg) * 50) + '%';
+    } else {
+      steerMeterTarget.style.display = 'none';
+    }
+
+    document.getElementById('centerLink').onclick = (e) => {
+      e.preventDefault(); state.steerDeg = 0; updateWheelUI();
+    };
+  }
+
+  function updateGearUI() {
+    document.getElementById('btnGearD').classList.toggle('active', state.gear === 'D');
+    document.getElementById('btnGearR').classList.toggle('active', state.gear === 'R');
+    speedReadout.textContent = `${state.speedKmh} km/h`;
+  }
+
+  function changeSpeed(deltaKmh) {
+    state.speedKmh = Math.max(0, Math.min(30, state.speedKmh + deltaKmh));
+    if (state.speedKmh === 0) {
+      state.moving = false;
+    } else if (deltaKmh > 0 && !state.moving) {
+      state.moving = true;
+    }
+    updateGearUI();
+    updateMoveUI();
+  }
+
+  function setRole(newRole) {
+    state.role = newRole;
+    btnRoleTutor.classList.toggle('active', newRole === 'tutor');
+    btnRoleDriver.classList.toggle('active', newRole === 'driver');
+    controlsDeck.classList.toggle('tutor-locked', newRole === 'tutor');
+    if (newRole === 'tutor') {
+      state.moving = false;
+      updateMoveUI();
+      resetScenario(false);
+    }
+  }
+
+  btnRoleTutor.onclick = () => setRole('tutor');
+  btnRoleDriver.onclick = () => setRole('driver');
+
+  // === BUTTON BINDINGS ===
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      resetScenario();
+    });
+  });
+
+  document.querySelectorAll('.ka41-stage-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ka41-stage-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.ka41Stage = btn.dataset.stage;
+      resetScenario();
+    });
+  });
+
+  document.getElementById('btnArcs').onclick = (e) => { state.showArcs = !state.showArcs; e.target.classList.toggle('active', state.showArcs); };
+  document.getElementById('btnXray').onclick = (e) => { state.showXray = !state.showXray; e.target.classList.toggle('active', state.showXray); };
+  document.getElementById('btnUnwind').onclick = (e) => { state.autoUnwind = !state.autoUnwind; e.target.classList.toggle('active', state.autoUnwind); };
+  document.getElementById('btnReset').onclick = resetScenario;
+
+  document.getElementById('btnGearD').onclick = () => { state.gear = 'D'; updateGearUI(); };
+  document.getElementById('btnGearR').onclick = () => { state.gear = 'R'; updateGearUI(); };
+  document.getElementById('btnSpeedDown').onclick = () => changeSpeed(-2);
+  document.getElementById('btnSpeedUp').onclick = () => changeSpeed(2);
+  steerSpeedSlider.oninput = (e) => {
+    state.steerRate = Number(e.target.value);
+    steerSpeedVal.textContent = `${state.steerRate}°/s`;
+  };
+
+  document.getElementById('btnStepL').onclick = () => {
+    if (state.role === 'tutor') return;
+    state.steerDeg = Math.max(-CAR.maxSteerWheelDeg, state.steerDeg - 90); updateWheelUI();
+  };
+  document.getElementById('btnStepR').onclick = () => {
+    if (state.role === 'tutor') return;
+    state.steerDeg = Math.min(CAR.maxSteerWheelDeg, state.steerDeg + 90); updateWheelUI();
+  };
+
+  btnDrive.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (state.role === 'tutor') return;
+    if (!state.moving && state.speedKmh === 0) {
+      state.speedKmh = 6;
+      updateGearUI();
+    }
+    state.moving = !state.moving;
+    updateMoveUI();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (state.role === 'driver') {
+      if (e.code === 'Space' && !e.repeat) {
+        if (!state.moving && state.speedKmh === 0) { state.speedKmh = 6; updateGearUI(); }
+        state.moving = !state.moving;
+        updateMoveUI();
+      } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+        changeSpeed(2);
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        changeSpeed(-2);
+      }
+    }
+    state.keys[e.code] = true;
+  });
+  window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+  // === MAIN LOOP ===
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    stepPhysics(dt);
+    renderTopDown();
+    renderCockpit();
+    requestAnimationFrame(loop);
+  }
+
+  resetScenario();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
