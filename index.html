@@ -2335,7 +2335,7 @@
 
   // === IPAD / ANDROID GYROSCOPE & ACCELEROMETER TILT STEERING ===
   const btnTilt = document.getElementById('btnTilt');
-  const tiltCtrl = { enabled: false, zero: null, filtered: 0, listenerAttached: false, gotEvent: false };
+  const tiltCtrl = { enabled: false, zero: null, filtered: 0, listenerAttached: false, gotEvent: false, hasOrientation: false };
 
   function getScreenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
@@ -2343,52 +2343,71 @@
     return 0;
   }
 
-  function readTiltDeg(e) {
-    const ang = ((getScreenAngle() % 360) + 360) % 360;
-    const g = (typeof e.gamma === 'number') ? e.gamma : null;
-    const b = (typeof e.beta === 'number') ? e.beta : null;
-    if (g === null && b === null) return null;
-    if (ang === 90) return b;
-    if (ang === 270) return b !== null ? -b : null;
-    if (ang === 180) return g !== null ? -g : null;
-    return g;
-  }
-
-  function onDeviceOrientation(e) {
+  function applyTiltReading(raw) {
     if (!tiltCtrl.enabled || state.role !== 'driver') return;
-    const raw = readTiltDeg(e);
     if (raw === null || Number.isNaN(raw)) return;
     tiltCtrl.gotEvent = true;
     if (tiltCtrl.zero === null) tiltCtrl.zero = raw;
     let rel = raw - tiltCtrl.zero;
-    // Small 3-degree dead-zone so holding steady stays dead center
+    if (rel > 180) rel -= 360;
+    if (rel < -180) rel += 360;
     if (Math.abs(rel) < 3) rel = 0;
     else rel -= Math.sign(rel) * 3;
-    // Map +/-60 deg device tilt -> +/-540 deg (1.5 turns Swift steering wheel)
-    const targetSteer = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, (rel / 60) * CAR.maxSteerWheelDeg));
-    tiltCtrl.filtered += (targetSteer - tiltCtrl.filtered) * 0.28;
+    // Map +/-55 deg device tilt -> +/-540 deg (1.5 turns Swift steering wheel)
+    const targetSteer = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, (rel / 55) * CAR.maxSteerWheelDeg));
+    tiltCtrl.filtered += (targetSteer - tiltCtrl.filtered) * 0.30;
+    btnTilt.textContent = `Tilt: ${Math.round(rel)}°`;
     if (!wheelDrag.active) {
       state.steerDeg = tiltCtrl.filtered;
       updateWheelUI();
     }
   }
 
+  function onDeviceOrientation(e) {
+    if (!tiltCtrl.enabled) return;
+    const ang = ((getScreenAngle() % 360) + 360) % 360;
+    const g = (typeof e.gamma === 'number') ? e.gamma : null;
+    const b = (typeof e.beta === 'number') ? e.beta : null;
+    if (g === null && b === null) return;
+    tiltCtrl.hasOrientation = true;
+    let raw = g;
+    if (ang === 90) raw = b;
+    else if (ang === 270) raw = b !== null ? -b : null;
+    else if (ang === 180) raw = g !== null ? -g : null;
+    applyTiltReading(raw);
+  }
+
+  // Fallback for Android devices where deviceorientation is null/unsupported: use accelerometer gravity vector!
+  function onDeviceMotion(e) {
+    if (!tiltCtrl.enabled || tiltCtrl.hasOrientation) return;
+    const acc = e.accelerationIncludingGravity;
+    if (!acc || (typeof acc.x !== 'number' && typeof acc.y !== 'number')) return;
+    const ax = acc.x || 0, ay = acc.y || 0;
+    const ang = ((getScreenAngle() % 360) + 360) % 360;
+    let raw = 0;
+    if (ang === 90) raw = Math.atan2(ay, ax) * 180 / Math.PI;
+    else if (ang === 270) raw = Math.atan2(-ay, -ax) * 180 / Math.PI;
+    else if (ang === 180) raw = Math.atan2(ax, -ay) * 180 / Math.PI;
+    else raw = Math.atan2(-ax, ay) * 180 / Math.PI; // Portrait: tilt left = negative, tilt right = positive
+    applyTiltReading(raw);
+  }
+
   async function toggleTiltSteer() {
     if (tiltCtrl.enabled) {
       tiltCtrl.enabled = false;
       tiltCtrl.zero = null;
+      tiltCtrl.hasOrientation = false;
       btnTilt.classList.remove('active');
       btnTilt.textContent = 'Tilt Steer';
       return;
     }
-    if (typeof window.DeviceOrientationEvent === 'undefined') {
+    if (typeof window.DeviceOrientationEvent === 'undefined' && typeof window.DeviceMotionEvent === 'undefined') {
       btnTilt.textContent = 'No Sensor';
       setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
       return;
     }
     try {
-      // iOS 13+ Safari (iPad/iPhone) requires explicit user-gesture permission
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         const res = await DeviceOrientationEvent.requestPermission();
         if (res !== 'granted') {
           btnTilt.textContent = 'Tilt Denied';
@@ -2396,25 +2415,29 @@
           return;
         }
       }
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try { await DeviceMotionEvent.requestPermission(); } catch (_) {}
+      }
       if (!tiltCtrl.listenerAttached) {
         window.addEventListener('deviceorientation', onDeviceOrientation);
+        window.addEventListener('devicemotion', onDeviceMotion);
         tiltCtrl.listenerAttached = true;
       }
       tiltCtrl.enabled = true;
       tiltCtrl.zero = null;
+      tiltCtrl.hasOrientation = false;
       tiltCtrl.filtered = state.steerDeg;
       tiltCtrl.gotEvent = false;
       btnTilt.classList.add('active');
       btnTilt.textContent = 'Tilt: ON';
-      // On laptops without motion hardware, gracefully revert after 1.5s if no events arrive
       setTimeout(() => {
         if (tiltCtrl.enabled && !tiltCtrl.gotEvent) {
           tiltCtrl.enabled = false;
           btnTilt.classList.remove('active');
           btnTilt.textContent = 'No Sensor';
-          setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
+          setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 2000);
         }
-      }, 1500);
+      }, 2000);
     } catch (_) {
       btnTilt.textContent = 'Tilt Err';
       setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
