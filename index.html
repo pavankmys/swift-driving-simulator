@@ -26,7 +26,7 @@
     touch-action: none;
   }
   .app {
-    display: flex; flex-direction: column; height: 100dvh; width: 100vw;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100vw;
   }
   /* Top Bar */
   .topbar {
@@ -175,15 +175,33 @@
     font-variant-numeric: tabular-nums; line-height: 1;
   }
 
-  /* Responsive for Portrait Phones */
+  /* Responsive for Portrait Phones (Android / iPhone) */
   @media (max-width: 760px) {
-    .viewports { grid-template-columns: 1fr; grid-template-rows: 1.15fr 0.85fr; }
-    .controls { padding: 6px 8px; min-height: 124px; gap: 6px; }
-    .ctrl-left, .ctrl-right { min-width: 90px; }
-    .wheel-stage { width: 92px; height: 92px; }
-    .wheel-svg { width: 88px; height: 88px; }
-    .pedal { padding: 11px 10px; font-size: 13px; min-width: 84px; }
-    button { padding: 5px 8px; font-size: 11px; }
+    .topbar { padding: 4px 6px; gap: 4px; flex-wrap: wrap; }
+    .brand { display: none; }
+    .modes {
+      order: 3; flex: 1 0 100%; flex-wrap: nowrap;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+      scrollbar-width: none; padding-bottom: 2px;
+    }
+    .modes::-webkit-scrollbar { display: none; }
+    .modes button { white-space: nowrap; flex-shrink: 0; padding: 4px 8px; font-size: 11px; }
+    .toggles { margin-left: auto; gap: 3px; }
+    .toggles button { padding: 4px 6px; font-size: 10px; }
+    .coach { padding: 4px 8px; font-size: 11px; min-height: 24px; }
+    .ka41-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; padding: 4px 6px; gap: 4px; }
+    .ka41-stage-btn { white-space: nowrap; flex-shrink: 0; }
+    .viewports { grid-template-columns: 1fr; grid-template-rows: 1.15fr 0.85fr; min-height: 220px; }
+    .vp-label, .vp-sub { font-size: 10px; padding: 2px 5px; }
+    .controls { padding: 4px 6px; min-height: 108px; gap: 4px; }
+    .ctrl-left, .ctrl-right { min-width: 78px; gap: 4px; }
+    .wheel-stage { width: 78px; height: 78px; }
+    .wheel-svg { width: 74px; height: 74px; }
+    .steer-meter, .steer-ticks { width: 142px; }
+    .steer-readout { font-size: 10px; }
+    .steer-sub { font-size: 9px; }
+    .pedal { padding: 10px 8px; font-size: 12px; min-width: 74px; }
+    button { padding: 4px 7px; font-size: 11px; }
   }
 </style>
 </head>
