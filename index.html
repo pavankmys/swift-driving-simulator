@@ -228,6 +228,7 @@
       <button class="mode-btn" data-mode="ka41">11. KA-41 DL Track</button>
     </div>
     <div class="toggles">
+      <button id="btnTilt" title="Use iPad/Android gyro &amp; accelerometer to steer by tilting">Tilt Steer</button>
       <button id="btnArcs" class="active">Arcs</button>
       <button id="btnXray" class="active">X-Ray</button>
       <button id="btnUnwind">Caster Unwind</button>
@@ -2269,7 +2270,10 @@
     }
 
     document.getElementById('centerLink').onclick = (e) => {
-      e.preventDefault(); state.steerDeg = 0; updateWheelUI();
+      e.preventDefault();
+      state.steerDeg = 0;
+      if (typeof tiltCtrl !== 'undefined') { tiltCtrl.zero = null; tiltCtrl.filtered = 0; }
+      updateWheelUI();
     };
   }
 
@@ -2328,6 +2332,96 @@
   document.getElementById('btnXray').onclick = (e) => { state.showXray = !state.showXray; e.target.classList.toggle('active', state.showXray); };
   document.getElementById('btnUnwind').onclick = (e) => { state.autoUnwind = !state.autoUnwind; e.target.classList.toggle('active', state.autoUnwind); };
   document.getElementById('btnReset').onclick = resetScenario;
+
+  // === IPAD / ANDROID GYROSCOPE & ACCELEROMETER TILT STEERING ===
+  const btnTilt = document.getElementById('btnTilt');
+  const tiltCtrl = { enabled: false, zero: null, filtered: 0, listenerAttached: false, gotEvent: false };
+
+  function getScreenAngle() {
+    if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
+    if (typeof window.orientation === 'number') return window.orientation;
+    return 0;
+  }
+
+  function readTiltDeg(e) {
+    const ang = ((getScreenAngle() % 360) + 360) % 360;
+    const g = (typeof e.gamma === 'number') ? e.gamma : null;
+    const b = (typeof e.beta === 'number') ? e.beta : null;
+    if (g === null && b === null) return null;
+    if (ang === 90) return b;
+    if (ang === 270) return b !== null ? -b : null;
+    if (ang === 180) return g !== null ? -g : null;
+    return g;
+  }
+
+  function onDeviceOrientation(e) {
+    if (!tiltCtrl.enabled || state.role !== 'driver') return;
+    const raw = readTiltDeg(e);
+    if (raw === null || Number.isNaN(raw)) return;
+    tiltCtrl.gotEvent = true;
+    if (tiltCtrl.zero === null) tiltCtrl.zero = raw;
+    let rel = raw - tiltCtrl.zero;
+    // Small 3-degree dead-zone so holding steady stays dead center
+    if (Math.abs(rel) < 3) rel = 0;
+    else rel -= Math.sign(rel) * 3;
+    // Map +/-60 deg device tilt -> +/-540 deg (1.5 turns Swift steering wheel)
+    const targetSteer = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, (rel / 60) * CAR.maxSteerWheelDeg));
+    tiltCtrl.filtered += (targetSteer - tiltCtrl.filtered) * 0.28;
+    if (!wheelDrag.active) {
+      state.steerDeg = tiltCtrl.filtered;
+      updateWheelUI();
+    }
+  }
+
+  async function toggleTiltSteer() {
+    if (tiltCtrl.enabled) {
+      tiltCtrl.enabled = false;
+      tiltCtrl.zero = null;
+      btnTilt.classList.remove('active');
+      btnTilt.textContent = 'Tilt Steer';
+      return;
+    }
+    if (typeof window.DeviceOrientationEvent === 'undefined') {
+      btnTilt.textContent = 'No Sensor';
+      setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
+      return;
+    }
+    try {
+      // iOS 13+ Safari (iPad/iPhone) requires explicit user-gesture permission
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') {
+          btnTilt.textContent = 'Tilt Denied';
+          setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
+          return;
+        }
+      }
+      if (!tiltCtrl.listenerAttached) {
+        window.addEventListener('deviceorientation', onDeviceOrientation);
+        tiltCtrl.listenerAttached = true;
+      }
+      tiltCtrl.enabled = true;
+      tiltCtrl.zero = null;
+      tiltCtrl.filtered = state.steerDeg;
+      tiltCtrl.gotEvent = false;
+      btnTilt.classList.add('active');
+      btnTilt.textContent = 'Tilt: ON';
+      // On laptops without motion hardware, gracefully revert after 1.5s if no events arrive
+      setTimeout(() => {
+        if (tiltCtrl.enabled && !tiltCtrl.gotEvent) {
+          tiltCtrl.enabled = false;
+          btnTilt.classList.remove('active');
+          btnTilt.textContent = 'No Sensor';
+          setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
+        }
+      }, 1500);
+    } catch (_) {
+      btnTilt.textContent = 'Tilt Err';
+      setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
+    }
+  }
+  btnTilt.onclick = toggleTiltSteer;
+  window.addEventListener('orientationchange', () => { tiltCtrl.zero = null; });
 
   document.getElementById('btnGearD').onclick = () => { state.gear = 'D'; updateGearUI(); };
   document.getElementById('btnGearR').onclick = () => { state.gear = 'R'; updateGearUI(); };
