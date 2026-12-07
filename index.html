@@ -23,7 +23,7 @@
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
-    touch-action: none;
+    overscroll-behavior: none;
   }
   .app {
     display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100vw;
@@ -49,7 +49,7 @@
     .coach.tutor-banner { background: #2e1065; border-color: #7e22ce; color: #f3e8ff; }
     .controls.tutor-locked { opacity: 0.72; }
   .modes {
-    display: flex; gap: 4px; flex-wrap: wrap; flex: 1;
+    display: flex; gap: 4px; flex-wrap: wrap; flex: 1; touch-action: pan-x;
   }
   button {
     background: var(--panel); color: var(--text); border: 1px solid var(--border);
@@ -77,11 +77,11 @@
   .coach-text { flex: 1; }
   .metrics { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; white-space: nowrap; }
 
-  /* KA-41 ADTT Sub-Bar */
+  /* KA-41 ADTT & City Commute Sub-Bar */
   .ka41-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     padding: 5px 12px; background: #0b1220; border-bottom: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 11px; touch-action: pan-x;
   }
   .ka41-stage-btn {
     padding: 4px 9px; font-size: 11px; border-radius: 7px;
@@ -106,7 +106,8 @@
     position: relative; background: #0b1120; overflow: hidden; min-height: 0;
   }
   .vp-box canvas {
-    width: 100%; height: 100%; display: block;
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none;
   }
   .vp-label {
     position: absolute; top: 6px; left: 8px;
@@ -175,6 +176,28 @@
     font-variant-numeric: tabular-nums; line-height: 1;
   }
 
+  /* Responsive for iPad / Tablets (Portrait 768-834px & Landscape 1024-1180px) */
+  @media (max-width: 1180px) {
+    .modes {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .modes::-webkit-scrollbar { display: none; }
+    .modes button { white-space: nowrap; flex-shrink: 0; }
+    .ka41-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    .ka41-bar::-webkit-scrollbar { display: none; }
+  }
+
   /* Responsive for Portrait Phones (Android / iPhone) */
   @media (max-width: 760px) {
     .topbar { padding: 4px 6px; gap: 4px; flex-wrap: wrap; }
@@ -215,17 +238,18 @@
       <button id="btnRoleDriver" class="role-btn active">Driver (You)</button>
     </div>
     <div class="modes">
-      <button class="mode-btn active" data-mode="lab">1. Steering Lab</button>
-      <button class="mode-btn" data-mode="leftturn">2. Left Turn</button>
-      <button class="mode-btn" data-mode="rightturn">3. Right Turn</button>
-      <button class="mode-btn" data-mode="narrow">4. Left Judgment</button>
-      <button class="mode-btn" data-mode="rightjudge">5. Right Judgment</button>
-      <button class="mode-btn" data-mode="lanechange">6. Lane Change</button>
-      <button class="mode-btn" data-mode="narrowroad">7. Narrow Road</button>
-      <button class="mode-btn" data-mode="traffic">8. Bumper Traffic</button>
-      <button class="mode-btn" data-mode="uturn">9. U-Turn</button>
-      <button class="mode-btn" data-mode="reversebay">10. Reverse Bay</button>
-      <button class="mode-btn" data-mode="ka41">11. KA-41 DL Track</button>
+      <button class="mode-btn active" data-mode="commute">1. City Commute</button>
+      <button class="mode-btn" data-mode="lab">2. Steering Lab</button>
+      <button class="mode-btn" data-mode="leftturn">3. Left Turn</button>
+      <button class="mode-btn" data-mode="rightturn">4. Right Turn</button>
+      <button class="mode-btn" data-mode="narrow">5. Left Judgment</button>
+      <button class="mode-btn" data-mode="rightjudge">6. Right Judgment</button>
+      <button class="mode-btn" data-mode="lanechange">7. Lane Change</button>
+      <button class="mode-btn" data-mode="narrowroad">8. Narrow Road</button>
+      <button class="mode-btn" data-mode="traffic">9. Bumper Traffic</button>
+      <button class="mode-btn" data-mode="uturn">10. U-Turn</button>
+      <button class="mode-btn" data-mode="reversebay">11. Reverse Bay</button>
+      <button class="mode-btn" data-mode="ka41">12. KA-41 DL Track</button>
     </div>
     <div class="toggles">
       <button id="btnTilt" title="Use iPad/Android gyro &amp; accelerometer to steer by tilting">Tilt Steer</button>
@@ -240,6 +264,15 @@
   <div class="coach" id="coachBar">
     <div class="coach-text" id="coachText">Drag the steering wheel or tap -90° / +90°. Watch how the rear-left tire cuts tighter than the front!</div>
     <div class="metrics" id="metricsText">Clearance: --</div>
+  </div>
+
+  <!-- City Commute Sub-Bar -->
+  <div id="commuteBar" class="ka41-bar" style="display:flex;">
+    <span style="font-weight:700;color:#38bdf8;margin-right:2px;white-space:nowrap;">CITY COMMUTE:</span>
+    <span id="commuteProg" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f1f5f9;white-space:nowrap;">Dist: 0 / 450m &bull; Leg 1/9</span>
+    <span id="commuteCue" style="padding:3px 9px;border-radius:7px;background:#1e293b;border:1px solid #334155;color:#fbbf24;font-weight:600;white-space:nowrap;">NEXT: ...</span>
+    <span id="commuteScore" class="adtt-badge">Hits: 0 | Opp: 0</span>
+    <button id="btnNewRoute" class="good" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">New Route</button>
   </div>
 
   <!-- KA-41 ADTT Stage Sub-Bar -->
@@ -340,7 +373,7 @@
   // === STATE ===
   const state = {
     role: 'driver', // 'tutor' | 'driver'
-    mode: 'lab', // lab | leftturn | rightturn | narrow | rightjudge | lanechange | narrowroad | traffic | uturn | reversebay
+    mode: 'commute', // commute | lab | leftturn | rightturn | narrow | rightjudge | lanechange | narrowroad | traffic | uturn | reversebay | ka41
     x: 0, y: 0, heading: 0,
     steerDeg: 0, // -540 (left) to +540 (right)
     gear: 'D', // D | R
@@ -368,6 +401,22 @@
     gradMaxY: 0,
     gradHoldTime: 0,
     gradHoldComplete: false,
+    commute: {
+      seed: 482913,
+      route: null,
+      wpIdx: 0,
+      dist: 0,
+      totalDist: 450,
+      legIdx: 0,
+      hits: 0,
+      wasColliding: false,
+      oppEvents: 0,
+      wasOpp: false,
+      oppLane: false,
+      complete: false,
+      completeWait: 0,
+      cueText: 'NEXT: ...'
+    },
     keys: {}
   };
 
@@ -393,6 +442,11 @@
   const cockpitLabel = document.getElementById('cockpitLabel');
   const ka41Bar = document.getElementById('ka41Bar');
   const adttBadge = document.getElementById('adttBadge');
+  const commuteBar = document.getElementById('commuteBar');
+  const commuteProg = document.getElementById('commuteProg');
+  const commuteCue = document.getElementById('commuteCue');
+  const commuteScore = document.getElementById('commuteScore');
+  const btnNewRoute = document.getElementById('btnNewRoute');
   const btnRoleTutor = document.getElementById('btnRoleTutor');
   const btnRoleDriver = document.getElementById('btnRoleDriver');
 
@@ -417,6 +471,7 @@
 
   function updateAdttUI() {
     if (ka41Bar) ka41Bar.style.display = state.mode === 'ka41' ? 'flex' : 'none';
+    if (commuteBar) commuteBar.style.display = state.mode === 'commute' ? 'flex' : 'none';
     if (!adttBadge) return;
     adttBadge.className = 'adtt-badge';
     if (state.adttStatus === 'PASS') {
@@ -430,11 +485,382 @@
     }
   }
 
+  // === MODE 1: CITY COMMUTE PROCEDURAL ROUTE GENERATOR (~450m Indian RHD) ===
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function legRect(leg, lx1, ly1, lx2, ly2) {
+    const a = localToWorld(lx1, ly1, leg.x0, leg.y0, leg.heading);
+    const b = localToWorld(lx2, ly2, leg.x0, leg.y0, leg.heading);
+    return {
+      x1: Math.min(a.x, b.x),
+      y1: Math.min(a.y, b.y),
+      x2: Math.max(a.x, b.x),
+      y2: Math.max(a.y, b.y)
+    };
+  }
+
+  function worldToLegLocal(wx, wy, leg) {
+    const dx = wx - leg.x0, dy = wy - leg.y0;
+    const ch = Math.cos(leg.heading), sh = Math.sin(leg.heading);
+    return {
+      lx: dx * ch - dy * sh,
+      ly: dx * sh + dy * ch
+    };
+  }
+
+  function distToLeg(leg, wx, wy) {
+    const qx = Math.max(leg.bounds.minX, Math.min(wx, leg.bounds.maxX));
+    const qy = Math.max(leg.bounds.minY, Math.min(wy, leg.bounds.maxY));
+    return Math.hypot(wx - qx, wy - qy);
+  }
+
+  function getCommuteTrafficPos(leg, ts) {
+    const t = ts ? ts.localT : 0;
+    let leadY, leadStopped = false;
+    if (t < 2.2) {
+      leadY = 11.0 + t * 1.0;
+    } else if (t < 4.7) {
+      leadY = 13.2;
+      leadStopped = true;
+    } else {
+      leadY = 13.2 + (t - 4.7) * 3.2;
+    }
+    const sideY = 8.0 + t * 2.4;
+    return {
+      leadY,
+      leadStopped,
+      leadActive: leadY <= leg.length + 5.0,
+      sideY,
+      sideActive: sideY <= leg.length + 5.0
+    };
+  }
+
+  function buildCommuteRoute(seed) {
+    const rng = mulberry32(seed >>> 0);
+    const DIRS = {
+      0: { dx: 0, dy: 1, heading: 0 },
+      1: { dx: 1, dy: 0, heading: Math.PI / 2 },
+      3: { dx: -1, dy: 0, heading: -Math.PI / 2 }
+    };
+
+    // Shuffled hazard pool guaranteeing narrow, overtake, traffic (and no two consecutive legs same)
+    const pool = ['narrow', 'overtake', 'traffic'];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const remChoices = ['narrow', 'overtake', 'traffic'].filter(t => t !== pool[2]);
+    const s6Type = remChoices[Math.floor(rng() * remChoices.length)];
+    const firstDetour = rng() < 0.5 ? 'west' : 'east';
+    const secondDetour = firstDetour === 'west' ? 'east' : 'west';
+
+    const specs = [
+      { type: pool[0], length: 50 + Math.floor(rng() * 6) },
+      { type: firstDetour === 'west' ? 'leftturn' : 'rightturn', approach: 49 + Math.floor(rng() * 6) },
+      { type: pool[1], length: 45 },
+      { type: firstDetour === 'west' ? 'rightturn' : 'leftturn', approach: 49 + Math.floor(rng() * 6) },
+      { type: pool[2], length: 50 + Math.floor(rng() * 6) },
+      { type: secondDetour === 'west' ? 'leftturn' : 'rightturn', approach: 49 + Math.floor(rng() * 6) },
+      { type: s6Type, length: 45 },
+      { type: secondDetour === 'west' ? 'rightturn' : 'leftturn', approach: 49 + Math.floor(rng() * 6) },
+      { type: 'arrival', length: 30 }
+    ];
+
+    const legs = [];
+    const waypoints = [];
+    const trafficState = {};
+    let cx = 0, cy = 0, dirIdx = 0;
+    let cumDist = 0;
+
+    function pushWP(wx, wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner) {
+      if (waypoints.length > 0) {
+        const prev = waypoints[waypoints.length - 1];
+        const seg = Math.hypot(wx - prev.x, wy - prev.y);
+        if (seg < 0.05) return;
+        cumDist += seg;
+      }
+      waypoints.push({ x: wx, y: wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner, cumDist });
+    }
+
+    for (let idx = 0; idx < specs.length; idx++) {
+      const sp = specs[idx];
+      const d = DIRS[dirIdx];
+      const heading = d.heading;
+      const isTurn = sp.type === 'leftturn' || sp.type === 'rightturn';
+      const legLen = isTurn ? (sp.approach + 7.2) : sp.length;
+      const leg = {
+        idx,
+        type: sp.type,
+        dirIdx,
+        x0: cx,
+        y0: cy,
+        heading,
+        length: legLen,
+        approach: sp.approach || 0,
+        width: sp.type === 'narrow' ? 4.6 : 7.2,
+        twoLane: sp.type !== 'narrow',
+        staticObs: [],
+        narrowObs: [],
+        label: '',
+        asphaltRects: [],
+        bounds: null
+      };
+
+      if (sp.type === 'narrow') {
+        leg.label = 'Narrow Bazaar (4.6m)';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, 9.0));
+        leg.asphaltRects.push(legRect(leg, -2.3, 9.0, 2.3, legLen - 5.0));
+        leg.asphaltRects.push(legRect(leg, -3.6, legLen - 5.0, 3.6, legLen));
+        // Curbs matching 7.2m at entry/exit and 4.6m through the middle bazaar
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, 9.0), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, 9.0), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 9.0, -2.3, legLen - 5.0), label: 'Left Bazaar Drain' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 2.3, 9.0, 5.6, legLen - 5.0), label: 'Right Bazaar Wall' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, legLen - 5.0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, legLen - 5.0, 5.6, legLen), label: 'Right Curb' });
+
+        // 4 staggered randomized obstacles inside [11, legLen - 7]
+        const startSide = rng() < 0.5 ? -1 : 1;
+        const slotSpacing = (legLen - 20.5) / 3;
+        const obsPlan = [];
+        for (let k = 0; k < 4; k++) {
+          const midY = 12.5 + k * slotSpacing + (rng() - 0.5) * 1.0;
+          const side = k % 2 === 0 ? startSide : -startSide;
+          if (side === -1) {
+            const w = 0.78 + rng() * 0.14;
+            const l = 2.1 + rng() * 0.5;
+            const lbl = rng() < 0.5 ? 'Parked Scooter' : 'Bazaar Cart';
+            const r = legRect(leg, -2.28, midY - l / 2, -2.28 + w, midY + l / 2);
+            leg.staticObs.push({ type: 'parked', ...r, label: lbl, color: '#f59e0b' });
+            obsPlan.push({ midY, targetX: 0.56 });
+          } else {
+            const w = 0.92 + rng() * 0.18;
+            const l = 2.5 + rng() * 0.6;
+            const lbl = rng() < 0.5 ? 'Oncoming Auto' : 'Parked Tempo';
+            const r = legRect(leg, 2.28 - w, midY - l / 2, 2.28, midY + l / 2);
+            leg.staticObs.push({ type: 'parked', ...r, label: lbl, color: '#eab308' });
+            obsPlan.push({ midY, targetX: -0.58 });
+          }
+        }
+        leg.narrowObs = obsPlan;
+
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
+        for (let ly = startLy; ly <= legLen - 0.5; ly += 0.9) {
+          let lx = -1.8;
+          if (ly < 6.5) {
+            lx = blendX(-1.8, 0.0, 1.5, 6.2, ly);
+          } else if (ly < obsPlan[0].midY) {
+            lx = blendX(0.0, obsPlan[0].targetX, 6.5, obsPlan[0].midY - 1.0, ly);
+          } else if (ly < obsPlan[1].midY) {
+            lx = blendX(obsPlan[0].targetX, obsPlan[1].targetX, obsPlan[0].midY + 1.0, obsPlan[1].midY - 1.0, ly);
+          } else if (ly < obsPlan[2].midY) {
+            lx = blendX(obsPlan[1].targetX, obsPlan[2].targetX, obsPlan[1].midY + 1.0, obsPlan[2].midY - 1.0, ly);
+          } else if (ly < obsPlan[3].midY) {
+            lx = blendX(obsPlan[2].targetX, obsPlan[3].targetX, obsPlan[2].midY + 1.0, obsPlan[3].midY - 1.0, ly);
+          } else {
+            lx = blendX(obsPlan[3].targetX, -1.8, obsPlan[3].midY + 1.2, legLen - 1.5, ly);
+          }
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.5, idx, leg.label, true, false);
+        }
+      } else if (sp.type === 'overtake') {
+        leg.label = 'Overtake Slow Truck';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Shoulder' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Median' });
+        const truckY = 17 + Math.floor(rng() * 4);
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, -3.25, truckY, -1.35, truckY + 6.0), label: 'Slow Truck', color: '#f59e0b' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, 0.5, legLen - 10.0, 2.9, legLen - 8.0), label: 'Right Lane Barricade', color: '#ef4444' });
+
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
+        for (let ly = startLy; ly <= legLen - 0.5; ly += 0.9) {
+          let lx = -1.8;
+          let oppOk = false;
+          if (ly >= 8.0 && ly < truckY - 1.0) {
+            lx = blendX(-1.8, 1.25, 8.0, truckY - 1.0, ly);
+            oppOk = true;
+          } else if (ly >= truckY - 1.0 && ly <= truckY + 7.5) {
+            lx = 1.25;
+            oppOk = true;
+          } else if (ly > truckY + 7.5 && ly <= legLen - 12.0) {
+            lx = blendX(1.25, -1.8, truckY + 7.5, legLen - 12.0, ly);
+            oppOk = true;
+          }
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.8, idx, leg.label, oppOk, false);
+        }
+      } else if (sp.type === 'traffic') {
+        leg.label = 'Stop-and-Go Traffic';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Divider' });
+        trafficState[idx] = { localT: 0, started: false };
+
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
+        for (let ly = startLy; ly <= legLen - 0.5; ly += 0.9) {
+          const wp = localToWorld(-1.8, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.7, idx, leg.label, false, false);
+        }
+      } else if (sp.type === 'arrival') {
+        leg.label = 'Destination Approach';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen + 2.0));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen + 2.0), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen + 2.0), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, legLen + 2.0, 5.6, legLen + 4.0), label: 'End Curb' });
+        leg.arrivalBox = { lx1: -3.1, ly1: 21.0, lx2: -0.5, ly2: 27.0 };
+
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : 1.0;
+        for (let ly = startLy; ly <= 24.5; ly += 0.9) {
+          const wp = localToWorld(-1.8, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 3.0, idx, leg.label, false, false);
+        }
+      } else if (sp.type === 'leftturn') {
+        const A = sp.approach;
+        leg.label = '90° Left Turn';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, A + 7.2));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, A), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, A + 9.2), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, A + 7.2, 5.6, A + 9.2), label: 'Far Curb' });
+
+        if (idx === 0) {
+          leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, -6, -3.6, 0), label: 'Left Curb' });
+          leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, -6, 5.6, 0), label: 'Right Curb' });
+        }
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
+        for (let ly = startLy; ly <= A - 2.8; ly += 0.9) {
+          const lx = ly < A - 12.0 ? -1.8 : blendX(-1.8, -1.2, A - 12.0, A - 2.8, ly);
+          const spd = ly < A - 11.0 ? 3.6 : 1.6;
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, spd, idx, leg.label, false, ly >= A - 8.0);
+        }
+        // Quarter circle R = 4.6 around (-5.8, A - 2.8)
+        for (let a = 0.16; a <= Math.PI / 2 + 0.01; a += 0.16) {
+          const aa = Math.min(Math.PI / 2, a);
+          const lx = -5.8 + 4.6 * Math.cos(aa);
+          const ly = (A - 2.8) + 4.6 * Math.sin(aa);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading - aa, 1.5, idx, leg.label, false, true);
+        }
+      } else if (sp.type === 'rightturn') {
+        const A = sp.approach;
+        leg.label = '90° Right Turn';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, A + 7.2));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, A + 9.2), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, A), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, A + 7.2, 5.6, A + 9.2), label: 'Far Curb' });
+
+        const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
+        for (let ly = startLy; ly <= A - 0.2; ly += 0.9) {
+          const spd = ly < A - 10.0 ? 3.6 : 1.7;
+          const wp = localToWorld(-1.8, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, spd, idx, leg.label, false, ly >= A - 6.0);
+        }
+        // Quarter circle R = 5.6 around (+3.8, A - 0.2)
+        for (let a = 0.15; a <= Math.PI / 2 + 0.01; a += 0.15) {
+          const aa = Math.min(Math.PI / 2, a);
+          const lx = 3.8 - 5.6 * Math.cos(aa);
+          const ly = (A - 0.2) + 5.6 * Math.sin(aa);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading + aa, 1.7, idx, leg.label, false, true);
+        }
+      }
+
+      if (idx === 0 && !isTurn) {
+        leg.asphaltRects.push(legRect(leg, -3.6, -6.0, 3.6, 0));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, -6.0, -3.6, 0), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, -6.0, 5.6, 0), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, -8.0, 5.6, -6.0), label: 'Start Curb' });
+      }
+
+      // Compute world bounds for fast visibility & collision culling
+      const cA = localToWorld(-6.5, -8.0, cx, cy, heading);
+      const cB = localToWorld(6.5, legLen + 10.0, cx, cy, heading);
+      leg.bounds = {
+        minX: Math.min(cA.x, cB.x),
+        minY: Math.min(cA.y, cB.y),
+        maxX: Math.max(cA.x, cB.x),
+        maxY: Math.max(cA.y, cB.y)
+      };
+      legs.push(leg);
+
+      // Advance cursor to next leg origin & direction
+      if (sp.type === 'leftturn') {
+        const nextOrigin = localToWorld(-3.6, sp.approach + 3.6, cx, cy, heading);
+        cx = nextOrigin.x; cy = nextOrigin.y;
+        dirIdx = (dirIdx + 3) % 4;
+      } else if (sp.type === 'rightturn') {
+        const nextOrigin = localToWorld(3.6, sp.approach + 3.6, cx, cy, heading);
+        cx = nextOrigin.x; cy = nextOrigin.y;
+        dirIdx = (dirIdx + 1) % 4;
+      } else {
+        const nextOrigin = localToWorld(0, legLen, cx, cy, heading);
+        cx = nextOrigin.x; cy = nextOrigin.y;
+      }
+    }
+
+    return {
+      seed,
+      legs,
+      waypoints,
+      trafficState,
+      totalDist: Math.round(cumDist)
+    };
+  }
+
+  function updateCommuteUI() {
+    if (commuteBar) commuteBar.style.display = state.mode === 'commute' ? 'flex' : 'none';
+    if (state.mode !== 'commute') return;
+    const c = state.commute;
+    if (commuteProg) commuteProg.textContent = `Dist: ${Math.round(c.dist)} / ${c.totalDist}m \u2022 Leg ${c.legIdx + 1}/9`;
+    if (commuteCue) commuteCue.textContent = c.cueText;
+    if (commuteScore) {
+      commuteScore.className = c.complete ? 'adtt-badge pass' : (c.hits > 0 || c.oppLane ? 'adtt-badge fail' : 'adtt-badge');
+      commuteScore.textContent = c.complete
+        ? `COMMUTE COMPLETE! Hits: ${c.hits} | Opp: ${c.oppEvents}`
+        : `Hits: ${c.hits} | Opp: ${c.oppEvents}${c.oppLane ? ' [OPP LANE!]' : ''}`;
+    }
+  }
+
   // === SCENARIO DEFINITIONS (World coords: +X Right/East, +Y Forward/North) ===
   // Roads are Indian RHD (drive on LEFT side of road)
   function getObstacles(mode) {
     const obs = [];
-    if (mode === 'lab') {
+    if (mode === 'commute') {
+      const route = state.commute.route;
+      if (!route) return obs;
+      for (const leg of route.legs) {
+        if (distToLeg(leg, state.x, state.y) > 50) continue;
+        for (const o of leg.staticObs) obs.push(o);
+        if (leg.type === 'traffic') {
+          const ts = route.trafficState[leg.idx];
+          const tc = getCommuteTrafficPos(leg, ts);
+          if (tc.leadActive) {
+            obs.push({
+              type: 'parked',
+              ...legRect(leg, -2.65, tc.leadY, -0.95, tc.leadY + 4.0),
+              label: 'Lead Car',
+              color: tc.leadStopped ? '#ef4444' : '#38bdf8'
+            });
+          }
+          if (tc.sideActive) {
+            obs.push({
+              type: 'parked',
+              ...legRect(leg, 0.85, tc.sideY, 2.65, tc.sideY + 4.2),
+              label: 'Adjacent SUV',
+              color: '#64748b'
+            });
+          }
+        }
+      }
+      return obs;
+    } else if (mode === 'lab') {
       // Cone gate ahead on left to practice turning into
       obs.push({ type: 'cone', x: -5.5, y: 8.0, r: 0.25 });
       obs.push({ type: 'cone', x: -5.5, y: 11.2, r: 0.25 });
@@ -580,7 +1006,23 @@
     state.trafficTime = 0;
     if (!keepVariant) state.tutorVariant = 0;
     state.trails = { fl: [], fr: [], rl: [], rr: [] };
-    if (state.mode === 'lab') {
+    if (state.mode === 'commute') {
+      const route = buildCommuteRoute(state.commute.seed);
+      state.commute.route = route;
+      state.commute.wpIdx = 0;
+      state.commute.dist = 0;
+      state.commute.totalDist = route.totalDist;
+      state.commute.legIdx = 0;
+      state.commute.hits = 0;
+      state.commute.wasColliding = false;
+      state.commute.oppEvents = 0;
+      state.commute.wasOpp = false;
+      state.commute.oppLane = false;
+      state.commute.complete = false;
+      state.commute.completeWait = 0;
+      state.commute.cueText = 'NEXT: ' + route.legs[1].label.toUpperCase();
+      state.x = -1.8; state.y = 2.0; state.heading = 0; state.gear = 'D';
+    } else if (state.mode === 'lab') {
       state.x = -1.7; state.y = 0; state.heading = 0; state.gear = 'D';
     } else if (state.mode === 'leftturn') {
       state.x = -1.8; state.y = 0.5; state.heading = 0; state.gear = 'D';
@@ -621,6 +1063,7 @@
       }
     }
     updateAdttUI();
+    updateCommuteUI();
     updateGearUI();
     updateMoveUI();
     updateWheelUI();
@@ -718,7 +1161,67 @@
     let speed = 1.8;
     let dir = 1;
 
-    if (state.mode === 'lab') {
+    if (state.mode === 'commute') {
+      const c = state.commute;
+      const route = c.route;
+      if (!route || !route.waypoints.length) return { speed: 0, dir: 0 };
+
+      if (c.complete) {
+        speed = 0; targetSteer = 0;
+        c.completeWait += dt;
+        state.tutorMessage = `TUTOR (CITY COMMUTE): COMMUTE COMPLETE! (${c.totalDist}m, 0 Hits, 0 Opp Lane). Restarting...`;
+        if (c.completeWait >= 2.5) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        steerTowards(targetSteer, dt);
+        return { speed, dir };
+      }
+
+      const wps = route.waypoints;
+      const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+      const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+
+      let bestIdx = c.wpIdx, bestD = Infinity;
+      const searchEnd = Math.min(wps.length - 1, c.wpIdx + 28);
+      for (let i = c.wpIdx; i <= searchEnd; i++) {
+        const d = Math.hypot(wps[i].x - rx, wps[i].y - ry);
+        if (d < bestD) { bestD = d; bestIdx = i; }
+      }
+      c.wpIdx = bestIdx;
+
+      const curWp = wps[c.wpIdx];
+      const isCorner = curWp.isCorner || (wps[Math.min(wps.length - 1, c.wpIdx + 6)].isCorner);
+      const lookDist = isCorner ? 3.4 : 4.8;
+
+      let tgtIdx = c.wpIdx;
+      while (tgtIdx < wps.length - 1 && (wps[tgtIdx].cumDist - curWp.cumDist) < lookDist) {
+        tgtIdx++;
+      }
+      const tgt = wps[tgtIdx];
+      targetSteer = purePursuitSteer(tgt.x, tgt.y, 1);
+      speed = curWp.speedLimit;
+      if (isCorner && speed > 1.7) speed = 1.65;
+
+      const curLeg = route.legs[curWp.legIdx];
+      if (curLeg && curLeg.type === 'traffic') {
+        const ts = route.trafficState[curLeg.idx];
+        const tc = getCommuteTrafficPos(curLeg, ts);
+        if (tc.leadActive) {
+          const loc = worldToLegLocal(state.x, state.y, curLeg);
+          const gap = tc.leadY - (loc.ly + CAR.length / 2);
+          if (gap > -0.5 && gap < 6.0 && Math.abs(loc.lx - (-1.8)) < 1.5) {
+            if (gap < 1.55) speed = 0;
+            else if (gap < 3.4 && tc.leadStopped) speed = Math.min(speed, 0.75);
+            else speed = Math.min(speed, Math.max(0.65, (gap - 1.35) * 0.7));
+          }
+        }
+      }
+
+      const distLeft = wps[wps.length - 1].cumDist - curWp.cumDist;
+      if (distLeft < 4.0) {
+        speed = Math.min(speed, Math.max(0.9, distLeft * 0.6));
+      }
+
+      state.tutorMessage = `TUTOR (CITY COMMUTE) [${curWp.legIdx + 1}/9]: ${curWp.label} \u2014 ${c.cueText}`;
+    } else if (state.mode === 'lab') {
       if (t < 1.8) {
         speed = 0; targetSteer = -180;
         state.tutorMessage = 'TUTOR [1/4]: Turning 180° Left (0.5 turn) — front tires angle ~10.7°, rear inner arc is tighter.';
@@ -1042,7 +1545,36 @@
   }
 
   function stepPhysics(dt) {
-    if (state.mode === 'traffic') {
+    if (state.mode === 'commute') {
+      const route = state.commute.route;
+      if (route) {
+        for (const leg of route.legs) {
+          if (leg.type !== 'traffic') continue;
+          const ts = route.trafficState[leg.idx];
+          const loc = worldToLegLocal(state.x, state.y, leg);
+          if (!ts.started && loc.ly >= -2.0 && Math.abs(loc.lx) < 6.0 && loc.ly <= leg.length) {
+            ts.started = true;
+          }
+          if (ts.started) {
+            if (state.role === 'tutor') {
+              ts.localT += dt;
+            } else {
+              const nextTc = getCommuteTrafficPos(leg, { localT: ts.localT + dt });
+              let blocked = false;
+              if (nextTc.leadActive) {
+                const lr = legRect(leg, -2.65, nextTc.leadY, -0.95, nextTc.leadY + 4.0);
+                if (rectHitsCar(lr, state.x, state.y, state.heading)) blocked = true;
+              }
+              if (nextTc.sideActive) {
+                const sr = legRect(leg, 0.85, nextTc.sideY, 2.65, nextTc.sideY + 4.2);
+                if (rectHitsCar(sr, state.x, state.y, state.heading)) blocked = true;
+              }
+              if (!blocked) ts.localT += dt;
+            }
+          }
+        }
+      }
+    } else if (state.mode === 'traffic') {
       if (state.role === 'tutor') {
         state.trafficTime += dt;
       } else {
@@ -1154,8 +1686,91 @@
     }
 
     updateKa41Sensors(dt);
+    updateCommuteProgress(dt);
     updateWheelUI();
     updateCoach();
+  }
+
+  function updateCommuteProgress(dt) {
+    if (state.mode !== 'commute') return;
+    const c = state.commute;
+    const route = c.route;
+    if (!route || !route.waypoints.length) return;
+
+    // Hit counter (edge-triggered)
+    if (state.collision && !c.wasColliding) {
+      c.hits++;
+    }
+    c.wasColliding = Boolean(state.collision);
+
+    // Closest waypoint & leg tracking
+    const wps = route.waypoints;
+    const rx = state.x - Math.sin(state.heading) * REAR_TO_CENTER;
+    const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
+    let bestIdx = c.wpIdx, bestD = Infinity;
+    const lo = Math.max(0, c.wpIdx - 8);
+    const hi = Math.min(wps.length - 1, c.wpIdx + 35);
+    for (let i = lo; i <= hi; i++) {
+      const d = Math.hypot(wps[i].x - rx, wps[i].y - ry);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    }
+    if (bestIdx > c.wpIdx) c.wpIdx = bestIdx;
+    const curWp = wps[c.wpIdx];
+    c.dist = Math.max(c.dist, curWp.cumDist);
+    c.legIdx = curWp.legIdx;
+
+    // Opposite-lane detection on 2-lane straight segments
+    const leg = route.legs[c.legIdx];
+    let opp = false;
+    if (leg && leg.twoLane && !curWp.isOppAllowed && !curWp.isCorner) {
+      const loc = worldToLegLocal(state.x, state.y, leg);
+      if (loc.ly >= 0 && loc.ly <= leg.approach && loc.lx > 0.40) {
+        opp = true;
+      }
+    }
+    if (opp && !c.wasOpp) c.oppEvents++;
+    c.wasOpp = opp;
+    c.oppLane = opp;
+
+    // Upcoming road-sign cue
+    let nextSpecial = null;
+    for (let i = c.legIdx + 1; i < route.legs.length; i++) {
+      const nl = route.legs[i];
+      if (nl.type === 'leftturn' || nl.type === 'rightturn' || nl.type === 'narrow' || nl.type === 'overtake' || nl.type === 'traffic' || nl.type === 'arrival') {
+        nextSpecial = nl;
+        break;
+      }
+    }
+    if (c.complete) {
+      c.cueText = 'COMMUTE COMPLETE!';
+    } else if (leg && leg.type === 'arrival') {
+      const loc = worldToLegLocal(state.x, state.y, leg);
+      const rem = Math.max(0, Math.round(24.0 - loc.ly));
+      c.cueText = `GREEN ARRIVAL BOX in ${rem}m`;
+      if (loc.ly >= 21.5 && loc.ly <= 28.0 && loc.lx >= -3.3 && loc.lx <= -0.3) {
+        c.complete = true;
+        c.dist = c.totalDist;
+        c.cueText = 'COMMUTE COMPLETE!';
+        if (state.role === 'driver') {
+          state.moving = false;
+          updateMoveUI();
+        }
+      }
+    } else if (nextSpecial) {
+      const targetWp = wps.find(w => w.legIdx === nextSpecial.idx);
+      const distAhead = targetWp ? Math.max(0, Math.round(targetWp.cumDist - curWp.cumDist)) : 0;
+      if (leg && leg.type === 'narrow') c.cueText = 'NARROW BAZAAR (4.6m) \u2014 WEAVE CLEANLY';
+      else if (leg && leg.type === 'overtake') c.cueText = 'SLOW TRUCK \u2014 OVERTAKE RIGHT & RETURN';
+      else if (leg && leg.type === 'traffic') c.cueText = 'STOP-AND-GO TRAFFIC \u2014 WATCH BRAKE LIGHTS';
+      else if (nextSpecial.type === 'leftturn') c.cueText = `NEXT: 90\u00b0 LEFT TURN in ${distAhead}m`;
+      else if (nextSpecial.type === 'rightturn') c.cueText = `NEXT: 90\u00b0 RIGHT TURN in ${distAhead}m`;
+      else if (nextSpecial.type === 'narrow') c.cueText = `NARROW BAZAAR AHEAD in ${distAhead}m`;
+      else if (nextSpecial.type === 'overtake') c.cueText = `SLOW TRUCK AHEAD in ${distAhead}m`;
+      else if (nextSpecial.type === 'traffic') c.cueText = `STOP-AND-GO TRAFFIC in ${distAhead}m`;
+      else c.cueText = `DESTINATION BOX in ${distAhead}m`;
+    }
+
+    updateCommuteUI();
   }
 
   function updateKa41Sensors(dt) {
@@ -1303,7 +1918,18 @@
 
     coachBar.className = 'coach';
     state.recommendedSteer = null;
-    if (state.mode === 'lab') {
+    if (state.mode === 'commute') {
+      const c = state.commute;
+      if (c.complete) {
+        coachBar.className = 'coach success';
+        coachText.textContent = `COMMUTE COMPLETE! ${c.totalDist}m finished \u2022 Hits: ${c.hits} \u2022 Opposite-Lane: ${c.oppEvents}. Tap New Route for another randomized journey!`;
+      } else if (c.oppLane) {
+        coachBar.className = 'coach alert';
+        coachText.textContent = 'OPPOSITE LANE! Stay left of the yellow centerline (Indian RHD).';
+      } else {
+        coachText.textContent = `CITY COMMUTE (Seed #${c.seed}): Keep Left (RHD). ${c.cueText} \u2022 Use Reset to retry same route or New Route for a fresh map.`;
+      }
+    } else if (state.mode === 'lab') {
       const turns = Math.abs(state.steerDeg / 360).toFixed(2);
       const radius = Math.abs(state.steerDeg) < 5 ? '∞' : (CAR.wheelbase / Math.tan(Math.abs(steerDegToTireRad(state.steerDeg)))).toFixed(1) + 'm';
       coachText.textContent = `Steer ${turns} turns → Turn radius ≈ ${radius}. Keep Left (Indian RHD). Watch amber rear-inside cut-in!`;
@@ -1377,9 +2003,11 @@
   // === RENDER TOP-DOWN VIEW ===
   function renderTopDown() {
     const w = topCanvas.clientWidth, h = topCanvas.clientHeight;
+    if (w < 10 || h < 10) return;
     const dpr = window.devicePixelRatio || 1;
-    if (topCanvas.width !== w * dpr || topCanvas.height !== h * dpr) {
-      topCanvas.width = w * dpr; topCanvas.height = h * dpr;
+    const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
+    if (topCanvas.width !== bw || topCanvas.height !== bh) {
+      topCanvas.width = bw; topCanvas.height = bh;
     }
     const ctx = topCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1415,7 +2043,65 @@
     }
 
     // Mode-specific road markings & visual guidance
-    if (state.mode === 'lab') {
+    if (state.mode === 'commute') {
+      const route = state.commute.route;
+      if (route) {
+        for (const leg of route.legs) {
+          if (distToLeg(leg, state.x, state.y) > 65) continue;
+          // Asphalt rectangles
+          ctx.fillStyle = '#1e293b';
+          for (const ar of leg.asphaltRects) {
+            const tl = toScr(ar.x1, ar.y2), br = toScr(ar.x2, ar.y1);
+            ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+          }
+          // Road markings
+          if (leg.type === 'overtake') {
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+            const c1 = localToWorld(0, 0, leg.x0, leg.y0, leg.heading);
+            const c2 = localToWorld(0, leg.length, leg.x0, leg.y0, leg.heading);
+            const s1 = toScr(c1.x, c1.y), s2 = toScr(c2.x, c2.y);
+            ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+            ctx.setLineDash([]);
+          } else if (leg.twoLane) {
+            const endY = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : leg.length;
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+            const c1 = localToWorld(0, 0, leg.x0, leg.y0, leg.heading);
+            const c2 = localToWorld(0, endY, leg.x0, leg.y0, leg.heading);
+            const s1 = toScr(c1.x, c1.y), s2 = toScr(c2.x, c2.y);
+            ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          // Turn cue arrows on road at junction approach
+          if (leg.type === 'leftturn' || leg.type === 'rightturn') {
+            const arrowPos = localToWorld(-1.8, leg.approach - 4.0, leg.x0, leg.y0, leg.heading);
+            const as = toScr(arrowPos.x, arrowPos.y);
+            ctx.save();
+            ctx.translate(as.x, as.y);
+            ctx.rotate(leg.heading);
+            ctx.fillStyle = leg.type === 'leftturn' ? 'rgba(34,197,94,0.85)' : 'rgba(56,189,248,0.85)';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(leg.type === 'leftturn' ? '\u21b0' : '\u21b1', 0, 4);
+            ctx.restore();
+          }
+          // Destination green arrival box
+          if (leg.arrivalBox) {
+            const ab = legRect(leg, leg.arrivalBox.lx1, leg.arrivalBox.ly1, leg.arrivalBox.lx2, leg.arrivalBox.ly2);
+            const tl = toScr(ab.x1, ab.y2), br = toScr(ab.x2, ab.y1);
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.20)';
+            ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+            ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#bbf7d0';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ARRIVAL', (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
+            ctx.textAlign = 'left';
+          }
+        }
+      }
+    } else if (state.mode === 'lab') {
       // Practice road strip + Swift 4.8m turning circle reference
       ctx.fillStyle = '#1e293b';
       const rtl = toScr(-3.6, 22), rbr = toScr(3.6, -8);
@@ -1784,9 +2470,11 @@
   // === RENDER COCKPIT (DRIVER'S SEAT RHD / REVERSE PERSPECTIVE) ===
   function renderCockpit() {
     const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
+    if (w < 10 || h < 10) return;
     const dpr = window.devicePixelRatio || 1;
-    if (cockpitCanvas.width !== w * dpr || cockpitCanvas.height !== h * dpr) {
-      cockpitCanvas.width = w * dpr; cockpitCanvas.height = h * dpr;
+    const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
+    if (cockpitCanvas.width !== bw || cockpitCanvas.height !== bh) {
+      cockpitCanvas.width = bw; cockpitCanvas.height = bh;
     }
     const ctx = cockCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1852,7 +2540,59 @@
     }
 
     // Road edges & yellow centerlines per mode
-    if (state.mode === 'lab') {
+    if (state.mode === 'commute') {
+      const route = state.commute.route;
+      if (route) {
+        for (const leg of route.legs) {
+          if (distToLeg(leg, state.x, state.y) > 65) continue;
+          const hw = leg.width / 2;
+          const edgeStart = leg.type === 'narrow' ? 9.0 : 0;
+          const edgeEnd = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : (leg.type === 'narrow' ? leg.length - 5.0 : leg.length);
+          const l1 = localToWorld(-hw, edgeStart, leg.x0, leg.y0, leg.heading);
+          const l2 = localToWorld(-hw, edgeEnd, leg.x0, leg.y0, leg.heading);
+          const r1 = localToWorld(hw, edgeStart, leg.x0, leg.y0, leg.heading);
+          const r2 = localToWorld(hw, edgeEnd, leg.x0, leg.y0, leg.heading);
+          drawWorldLine3D(l1.x, l1.y, l2.x, l2.y, '#cbd5e1', 3);
+          drawWorldLine3D(r1.x, r1.y, r2.x, r2.y, '#cbd5e1', 3);
+          if (leg.type === 'narrow') {
+            for (const [s0, s1] of [[0, 9.0], [leg.length - 5.0, leg.length]]) {
+              const nl1 = localToWorld(-3.6, s0, leg.x0, leg.y0, leg.heading);
+              const nl2 = localToWorld(-3.6, s1, leg.x0, leg.y0, leg.heading);
+              const nr1 = localToWorld(3.6, s0, leg.x0, leg.y0, leg.heading);
+              const nr2 = localToWorld(3.6, s1, leg.x0, leg.y0, leg.heading);
+              drawWorldLine3D(nl1.x, nl1.y, nl2.x, nl2.y, '#cbd5e1', 3);
+              drawWorldLine3D(nr1.x, nr1.y, nr2.x, nr2.y, '#cbd5e1', 3);
+            }
+          }
+
+          if (leg.type === 'overtake') {
+            for (let y = 0; y < leg.length - 1; y += 4) {
+              const p1 = localToWorld(0, y, leg.x0, leg.y0, leg.heading);
+              const p2 = localToWorld(0, y + 2, leg.x0, leg.y0, leg.heading);
+              drawWorldLine3D(p1.x, p1.y, p2.x, p2.y, '#e2e8f0', 2);
+            }
+          } else if (leg.twoLane) {
+            const cEnd = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : leg.length;
+            for (let y = 0; y < cEnd - 1; y += 3) {
+              const p1 = localToWorld(0, y, leg.x0, leg.y0, leg.heading);
+              const p2 = localToWorld(0, y + 1.5, leg.x0, leg.y0, leg.heading);
+              drawWorldLine3D(p1.x, p1.y, p2.x, p2.y, '#facc15', 2);
+            }
+          }
+          if (leg.arrivalBox) {
+            const ab = leg.arrivalBox;
+            const b1 = localToWorld(ab.lx1, ab.ly1, leg.x0, leg.y0, leg.heading);
+            const b2 = localToWorld(ab.lx2, ab.ly1, leg.x0, leg.y0, leg.heading);
+            const b3 = localToWorld(ab.lx2, ab.ly2, leg.x0, leg.y0, leg.heading);
+            const b4 = localToWorld(ab.lx1, ab.ly2, leg.x0, leg.y0, leg.heading);
+            drawWorldLine3D(b1.x, b1.y, b2.x, b2.y, '#22c55e', 3);
+            drawWorldLine3D(b2.x, b2.y, b3.x, b3.y, '#22c55e', 3);
+            drawWorldLine3D(b3.x, b3.y, b4.x, b4.y, '#22c55e', 3);
+            drawWorldLine3D(b4.x, b4.y, b1.x, b1.y, '#22c55e', 3);
+          }
+        }
+      }
+    } else if (state.mode === 'lab') {
       drawWorldLine3D(-3.6, -10, -3.6, 30, '#94a3b8', 2.5);
       drawWorldLine3D(3.6, -10, 3.6, 30, '#94a3b8', 2.5);
       for (let y = -8; y < 28; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
@@ -2201,31 +2941,21 @@
   }
 
   // === STEERING WHEEL TOUCH / MOUSE DRAG ===
-  const wheelDrag = { active: false, lastAngle: 0 };
+  const wheelDrag = { active: false, viaTouch: false, lastAngle: 0 };
 
   function getPointerAngle(e) {
     const rect = wheelStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const pt = e.touches ? e.touches[0] : e;
+    const pt = (e.touches && e.touches.length) ? e.touches[0] : e;
     return Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
   }
 
-  function onWheelStart(e) {
-    if (state.role === 'tutor') return;
-    e.preventDefault();
-    try { wheelStage.setPointerCapture(e.pointerId); } catch (_) {}
-    wheelDrag.active = true;
-    wheelDrag.lastAngle = getPointerAngle(e);
-  }
-  function onWheelMove(e) {
-    if (!wheelDrag.active) return;
-    e.preventDefault();
-    e.stopPropagation();
+  function applyWheelDragMove(e) {
     const rect = wheelStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const pt = e.touches ? e.touches[0] : e;
+    const pt = (e.touches && e.touches.length) ? e.touches[0] : e;
     if (Math.hypot(pt.clientX - cx, pt.clientY - cy) < 14) return;
     const ang = Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
     let delta = ang - wheelDrag.lastAngle;
@@ -2235,13 +2965,57 @@
     state.steerDeg = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, state.steerDeg + delta));
     updateWheelUI();
   }
-  function onWheelEnd() { wheelDrag.active = false; }
+
+  function onWheelStart(e) {
+    if (e.pointerType === 'touch') return;
+    if (state.role === 'tutor') return;
+    e.preventDefault();
+    try { wheelStage.setPointerCapture(e.pointerId); } catch (_) {}
+    wheelDrag.active = true;
+    wheelDrag.viaTouch = false;
+    wheelDrag.lastAngle = getPointerAngle(e);
+  }
+  function onWheelMove(e) {
+    if (e.pointerType === 'touch' || wheelDrag.viaTouch) return;
+    if (!wheelDrag.active) return;
+    e.preventDefault();
+    e.stopPropagation();
+    applyWheelDragMove(e);
+  }
+  function onWheelEnd(e) {
+    if (e && (e.pointerType === 'touch' || wheelDrag.viaTouch)) return;
+    wheelDrag.active = false;
+  }
+
+  function onWheelTouchStart(e) {
+    if (state.role === 'tutor') return;
+    e.preventDefault();
+    wheelDrag.active = true;
+    wheelDrag.viaTouch = true;
+    wheelDrag.lastAngle = getPointerAngle(e);
+  }
+  function onWheelTouchMove(e) {
+    if (!wheelDrag.active || !wheelDrag.viaTouch) return;
+    e.preventDefault();
+    e.stopPropagation();
+    applyWheelDragMove(e);
+  }
+  function onWheelTouchEnd() {
+    if (!wheelDrag.viaTouch) return;
+    wheelDrag.active = false;
+    wheelDrag.viaTouch = false;
+  }
 
   wheelStage.addEventListener('pointerdown', onWheelStart);
   wheelStage.addEventListener('pointermove', onWheelMove);
   window.addEventListener('pointermove', onWheelMove);
   window.addEventListener('pointerup', onWheelEnd);
   window.addEventListener('pointercancel', onWheelEnd);
+
+  wheelStage.addEventListener('touchstart', onWheelTouchStart, { passive: false });
+  wheelStage.addEventListener('touchmove', onWheelTouchMove, { passive: false });
+  wheelStage.addEventListener('touchend', onWheelTouchEnd, { passive: false });
+  wheelStage.addEventListener('touchcancel', onWheelTouchEnd, { passive: false });
 
   function updateWheelUI() {
     wheelSvg.style.transform = `rotate(${state.steerDeg}deg)`;
@@ -2331,7 +3105,13 @@
   document.getElementById('btnArcs').onclick = (e) => { state.showArcs = !state.showArcs; e.target.classList.toggle('active', state.showArcs); };
   document.getElementById('btnXray').onclick = (e) => { state.showXray = !state.showXray; e.target.classList.toggle('active', state.showXray); };
   document.getElementById('btnUnwind').onclick = (e) => { state.autoUnwind = !state.autoUnwind; e.target.classList.toggle('active', state.autoUnwind); };
-  document.getElementById('btnReset').onclick = resetScenario;
+  document.getElementById('btnReset').onclick = () => resetScenario(false);
+  if (btnNewRoute) {
+    btnNewRoute.onclick = () => {
+      state.commute.seed = Math.floor(Math.random() * 900000) + 100000;
+      resetScenario(false);
+    };
+  }
 
   // === IPAD / ANDROID GYROSCOPE & ACCELEROMETER TILT STEERING ===
   const btnTilt = document.getElementById('btnTilt');
