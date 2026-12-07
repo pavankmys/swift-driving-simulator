@@ -271,7 +271,8 @@
     <span style="font-weight:700;color:#38bdf8;margin-right:2px;white-space:nowrap;">CITY COMMUTE:</span>
     <span id="commuteProg" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f1f5f9;white-space:nowrap;">Dist: 0 / 450m &bull; Leg 1/9</span>
     <span id="commuteCue" style="padding:3px 9px;border-radius:7px;background:#1e293b;border:1px solid #334155;color:#fbbf24;font-weight:600;white-space:nowrap;">NEXT: ...</span>
-    <span id="commuteScore" class="adtt-badge">Hits: 0 | Opp: 0</span>
+    <span id="commuteScore" class="adtt-badge">Hits: 0 | Opp: 0 | Potholes: 0</span>
+    <button id="btnTrafficLevel" class="ka41-stage-btn active" title="Adjust live traffic density" style="white-space:nowrap;flex-shrink:0;">Traffic: Normal</button>
     <button id="btnNewRoute" class="good" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">New Route</button>
   </div>
 
@@ -401,6 +402,7 @@
     gradMaxY: 0,
     gradHoldTime: 0,
     gradHoldComplete: false,
+    joltTimer: 0,
     commute: {
       seed: 482913,
       route: null,
@@ -413,6 +415,12 @@
       oppEvents: 0,
       wasOpp: false,
       oppLane: false,
+      potholeHits: 0,
+      hitPotholeIds: new Set(),
+      potholeNotice: '',
+      potholeNoticeKind: '',
+      potholeNoticeTimer: 0,
+      trafficLevel: 'normal', // 'normal' | 'light' | 'off'
       complete: false,
       completeWait: 0,
       cueText: 'NEXT: ...'
@@ -446,6 +454,7 @@
   const commuteProg = document.getElementById('commuteProg');
   const commuteCue = document.getElementById('commuteCue');
   const commuteScore = document.getElementById('commuteScore');
+  const btnTrafficLevel = document.getElementById('btnTrafficLevel');
   const btnNewRoute = document.getElementById('btnNewRoute');
   const btnRoleTutor = document.getElementById('btnRoleTutor');
   const btnRoleDriver = document.getElementById('btnRoleDriver');
@@ -532,14 +541,39 @@
     } else {
       leadY = 13.2 + (t - 4.7) * 3.2;
     }
-    const sideY = 8.0 + t * 2.4;
     return {
       leadY,
       leadStopped,
-      leadActive: leadY <= leg.length + 5.0,
-      sideY,
-      sideActive: sideY <= leg.length + 5.0
+      leadActive: leadY <= leg.length + 5.0
     };
+  }
+
+  function hasCommuteOncoming(leg) {
+    const lvl = state.commute.trafficLevel;
+    if (lvl === 'off') return false;
+    if (leg.type !== 'overtake' && leg.type !== 'traffic') return false;
+    if (lvl === 'light') return (leg.twoLaneIdx % 2) === 0;
+    return true;
+  }
+
+  function getCommuteOncomingPos(leg, npc) {
+    if (!hasCommuteOncoming(leg)) return { active: false, y: -999, nextIn: 999 };
+    const travel = leg.length - 8.0; // from (length - 4) down to 4
+    const travelDur = travel / 2.4;
+    const pauseDur = 4.5;
+    const period = travelDur + pauseDur;
+    const tMod = (npc ? npc.oncT : 0) % period;
+    if (tMod > travelDur) return { active: false, y: -999, nextIn: period - tMod };
+    const y = (leg.length - 4.0) - tMod * 2.4;
+    return { active: true, y, nextIn: 0 };
+  }
+
+  function getCommuteScooterPos(leg, npc) {
+    if (state.commute.trafficLevel === 'off' || leg.type !== 'overtake') return { active: false, y: -999 };
+    const t = npc ? npc.scooterT : 0;
+    const maxScooterY = Math.min(leg.length - 10.0, (leg.truckY || 16.0) - 2.2);
+    const y = Math.min(maxScooterY, 4.0 + t * 0.85);
+    return { active: true, y, stopped: y >= maxScooterY - 0.05 };
   }
 
   function buildCommuteRoute(seed) {
@@ -575,7 +609,10 @@
 
     const legs = [];
     const waypoints = [];
+    const potholes = [];
     const trafficState = {};
+    const npcState = {};
+    let twoLaneCounter = 0;
     let cx = 0, cy = 0, dirIdx = 0;
     let cumDist = 0;
 
@@ -670,38 +707,74 @@
           const wp = localToWorld(lx, ly, cx, cy, heading);
           pushWP(wp.x, wp.y, heading, 2.5, idx, leg.label, true, false);
         }
+
+        // 1-2 deterministic potholes in narrow bazaar
+        const nPh = 1 + Math.floor(rng() * 2);
+        for (let k = 0; k < nPh; k++) {
+          const phR = 0.28 + rng() * 0.08;
+          const phLy = k === 0
+            ? (7.5 + rng() * 1.8)
+            : ((obsPlan[1].midY + obsPlan[2].midY) / 2 + (rng() - 0.5) * 1.0);
+          const phLx = k === 0
+            ? (rng() < 0.6 ? (-0.1 + (rng() - 0.5) * 0.25) : (rng() < 0.5 ? -0.7 : 0.7))
+            : ((obsPlan[1].targetX + obsPlan[2].targetX) / 2 + (rng() - 0.5) * 0.2);
+          const pw = localToWorld(phLx, phLy, cx, cy, heading);
+          potholes.push({ id: `ph_${idx}_${k}`, x: pw.x, y: pw.y, r: phR, legIdx: idx });
+        }
       } else if (sp.type === 'overtake') {
         leg.label = 'Overtake Slow Truck';
+        leg.twoLaneIdx = twoLaneCounter++;
         leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
         leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Shoulder' });
         leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Median' });
-        const truckY = 17 + Math.floor(rng() * 4);
+        const truckY = 15 + Math.floor(rng() * 3);
+        leg.truckY = truckY;
+        leg.bendStart = truckY - 6.0;
         leg.staticObs.push({ type: 'parked', ...legRect(leg, -3.25, truckY, -1.35, truckY + 6.0), label: 'Slow Truck', color: '#f59e0b' });
-        leg.staticObs.push({ type: 'parked', ...legRect(leg, 0.5, legLen - 10.0, 2.9, legLen - 8.0), label: 'Right Lane Barricade', color: '#ef4444' });
+        npcState[idx] = { oncT: 1.5 + rng() * 3.0, scooterT: 0, scooterStarted: false };
 
         const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
         for (let ly = startLy; ly <= legLen - 0.5; ly += 0.9) {
-          let lx = -1.8;
+          let lx = -1.25;
           let oppOk = false;
-          if (ly >= 8.0 && ly < truckY - 1.0) {
-            lx = blendX(-1.8, 1.25, 8.0, truckY - 1.0, ly);
+          if (ly < leg.bendStart) {
+            lx = idx === 0 ? -1.25 : blendX(-1.8, -1.25, 0.5, 3.0, ly);
+          } else if (ly >= leg.bendStart && ly < truckY - 1.0) {
+            lx = blendX(-1.25, 1.25, leg.bendStart, truckY - 1.0, ly);
             oppOk = true;
-          } else if (ly >= truckY - 1.0 && ly <= truckY + 7.5) {
+          } else if (ly >= truckY - 1.0 && ly <= truckY + 6.8) {
             lx = 1.25;
             oppOk = true;
-          } else if (ly > truckY + 7.5 && ly <= legLen - 12.0) {
-            lx = blendX(1.25, -1.8, truckY + 7.5, legLen - 12.0, ly);
+          } else if (ly > truckY + 6.8 && ly <= truckY + 13.8) {
+            lx = blendX(1.25, -1.8, truckY + 6.8, truckY + 13.8, ly);
             oppOk = true;
+          } else {
+            lx = -1.8;
           }
           const wp = localToWorld(lx, ly, cx, cy, heading);
-          pushWP(wp.x, wp.y, heading, 2.8, idx, leg.label, oppOk, false);
+          pushWP(wp.x, wp.y, heading, 2.9, idx, leg.label, oppOk, false);
+        }
+
+        // 1-2 deterministic potholes in left lane of overtake leg
+        const nPh = 1 + Math.floor(rng() * 2);
+        for (let k = 0; k < nPh; k++) {
+          const phR = 0.28 + rng() * 0.08;
+          const phLy = k === 0
+            ? (5.2 + rng() * 2.0)
+            : (legLen - 7.5 + rng() * 2.8);
+          const centerRef = k === 0 ? -1.25 : -1.80;
+          const phLx = rng() < 0.65 ? centerRef : (centerRef + (rng() < 0.5 ? -0.52 : 0.52));
+          const pw = localToWorld(phLx, phLy, cx, cy, heading);
+          potholes.push({ id: `ph_${idx}_${k}`, x: pw.x, y: pw.y, r: phR, legIdx: idx });
         }
       } else if (sp.type === 'traffic') {
         leg.label = 'Stop-and-Go Traffic';
+        leg.twoLaneIdx = twoLaneCounter++;
         leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
         leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Curb' });
         leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Divider' });
         trafficState[idx] = { localT: 0, started: false };
+        npcState[idx] = { oncT: rng() * 4.0, scooterT: 0, scooterStarted: false };
 
         const startLy = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : (idx > 0 ? 1.0 : 2.0);
         for (let ly = startLy; ly <= legLen - 0.5; ly += 0.9) {
@@ -809,7 +882,9 @@
       seed,
       legs,
       waypoints,
+      potholes,
       trafficState,
+      npcState,
       totalDist: Math.round(cumDist)
     };
   }
@@ -820,11 +895,16 @@
     const c = state.commute;
     if (commuteProg) commuteProg.textContent = `Dist: ${Math.round(c.dist)} / ${c.totalDist}m \u2022 Leg ${c.legIdx + 1}/9`;
     if (commuteCue) commuteCue.textContent = c.cueText;
+    if (btnTrafficLevel) {
+      const lbl = c.trafficLevel === 'normal' ? 'Traffic: Normal' : (c.trafficLevel === 'light' ? 'Traffic: Light' : 'Traffic: Off');
+      btnTrafficLevel.textContent = lbl;
+      btnTrafficLevel.classList.toggle('active', c.trafficLevel !== 'off');
+    }
     if (commuteScore) {
-      commuteScore.className = c.complete ? 'adtt-badge pass' : (c.hits > 0 || c.oppLane ? 'adtt-badge fail' : 'adtt-badge');
+      commuteScore.className = c.complete ? 'adtt-badge pass' : (c.hits > 0 || c.oppLane || c.potholeHits > 0 ? 'adtt-badge fail' : 'adtt-badge');
       commuteScore.textContent = c.complete
-        ? `COMMUTE COMPLETE! Hits: ${c.hits} | Opp: ${c.oppEvents}`
-        : `Hits: ${c.hits} | Opp: ${c.oppEvents}${c.oppLane ? ' [OPP LANE!]' : ''}`;
+        ? `COMMUTE COMPLETE! Hits: ${c.hits} | Opp: ${c.oppEvents} | Potholes: ${c.potholeHits}`
+        : `Hits: ${c.hits} | Opp: ${c.oppEvents} | Potholes: ${c.potholeHits}${c.oppLane ? ' [OPP LANE!]' : ''}`;
     }
   }
 
@@ -836,7 +916,7 @@
       const route = state.commute.route;
       if (!route) return obs;
       for (const leg of route.legs) {
-        if (distToLeg(leg, state.x, state.y) > 50) continue;
+        if (distToLeg(leg, state.x, state.y) > 55) continue;
         for (const o of leg.staticObs) obs.push(o);
         if (leg.type === 'traffic') {
           const ts = route.trafficState[leg.idx];
@@ -849,13 +929,28 @@
               color: tc.leadStopped ? '#ef4444' : '#38bdf8'
             });
           }
-          if (tc.sideActive) {
+        }
+        if (leg.type === 'overtake' || leg.type === 'traffic') {
+          const npc = route.npcState[leg.idx];
+          const onc = getCommuteOncomingPos(leg, npc);
+          if (onc.active) {
             obs.push({
               type: 'parked',
-              ...legRect(leg, 0.85, tc.sideY, 2.65, tc.sideY + 4.2),
-              label: 'Adjacent SUV',
-              color: '#64748b'
+              ...legRect(leg, 1.02, onc.y, 2.58, onc.y + 3.6),
+              label: 'Oncoming Vehicle',
+              color: '#f43f5e'
             });
+          }
+          if (leg.type === 'overtake') {
+            const sc = getCommuteScooterPos(leg, npc);
+            if (sc.active) {
+              obs.push({
+                type: 'parked',
+                ...legRect(leg, -3.13, sc.y, -2.57, sc.y + 1.8),
+                label: 'Slow Scooter',
+                color: '#eab308'
+              });
+            }
           }
         }
       }
@@ -1004,6 +1099,7 @@
     state.collision = null;
     state.tutorTimer = 0;
     state.trafficTime = 0;
+    state.joltTimer = 0;
     if (!keepVariant) state.tutorVariant = 0;
     state.trails = { fl: [], fr: [], rl: [], rr: [] };
     if (state.mode === 'commute') {
@@ -1018,10 +1114,16 @@
       state.commute.oppEvents = 0;
       state.commute.wasOpp = false;
       state.commute.oppLane = false;
+      state.commute.potholeHits = 0;
+      state.commute.hitPotholeIds = new Set();
+      state.commute.potholeNotice = '';
+      state.commute.potholeNoticeKind = '';
+      state.commute.potholeNoticeTimer = 0;
       state.commute.complete = false;
       state.commute.completeWait = 0;
       state.commute.cueText = 'NEXT: ' + route.legs[1].label.toUpperCase();
-      state.x = -1.8; state.y = 2.0; state.heading = 0; state.gear = 'D';
+      state.x = route.legs[0].type === 'overtake' ? -1.25 : -1.8;
+      state.y = 2.0; state.heading = 0; state.gear = 'D';
     } else if (state.mode === 'lab') {
       state.x = -1.7; state.y = 0; state.heading = 0; state.gear = 'D';
     } else if (state.mode === 'leftturn') {
@@ -1169,7 +1271,7 @@
       if (c.complete) {
         speed = 0; targetSteer = 0;
         c.completeWait += dt;
-        state.tutorMessage = `TUTOR (CITY COMMUTE): COMMUTE COMPLETE! (${c.totalDist}m, 0 Hits, 0 Opp Lane). Restarting...`;
+        state.tutorMessage = `TUTOR (CITY COMMUTE): COMMUTE COMPLETE! (${c.totalDist}m, 0 Hits, 0 Opp Lane, ${c.potholeHits} Potholes). Restarting...`;
         if (c.completeWait >= 2.5) { resetScenario(true); return { speed: 0, dir: 0 }; }
         steerTowards(targetSteer, dt);
         return { speed, dir };
@@ -1211,6 +1313,32 @@
             if (gap < 1.55) speed = 0;
             else if (gap < 3.4 && tc.leadStopped) speed = Math.min(speed, 0.75);
             else speed = Math.min(speed, Math.max(0.65, (gap - 1.35) * 0.7));
+          }
+        }
+      }
+
+      // On overtake legs, yield cleanly in left lane if an oncoming vehicle is in or about to enter the overtaking corridor
+      if (curLeg && curLeg.type === 'overtake' && c.trafficLevel !== 'off') {
+        const loc = worldToLegLocal(state.x, state.y, curLeg);
+        const npc = route.npcState[curLeg.idx];
+        const onc = getCommuteOncomingPos(curLeg, npc);
+        const holdPointY = (curLeg.bendStart || 9.0) - 0.5;
+        if (loc.ly >= holdPointY - 2.5 && loc.ly <= (curLeg.bendStart || 9.0) + 0.3) {
+          const conflict = (onc.active && onc.y >= loc.ly - 1.0) || (!onc.active && onc.nextIn < 2.5);
+          if (conflict) {
+            const holdAim = localToWorld(-1.25, holdPointY + 4.5, curLeg.x0, curLeg.y0, curLeg.heading);
+            targetSteer = purePursuitSteer(holdAim.x, holdAim.y, 1);
+            speed = loc.ly >= holdPointY ? 0 : Math.min(speed, 1.1);
+          }
+        }
+      }
+
+      // Slow down cleanly (<= 2.0 m/s = 7.2 km/h) when rolling near/over potholes
+      if (route.potholes) {
+        for (const ph of route.potholes) {
+          if (!c.hitPotholeIds.has(ph.id) && Math.hypot(ph.x - state.x, ph.y - state.y) < 5.0) {
+            speed = Math.min(speed, 1.85);
+            break;
           }
         }
       }
@@ -1545,31 +1673,73 @@
   }
 
   function stepPhysics(dt) {
+    if (state.joltTimer > 0) state.joltTimer = Math.max(0, state.joltTimer - dt);
     if (state.mode === 'commute') {
       const route = state.commute.route;
       if (route) {
         for (const leg of route.legs) {
-          if (leg.type !== 'traffic') continue;
-          const ts = route.trafficState[leg.idx];
-          const loc = worldToLegLocal(state.x, state.y, leg);
-          if (!ts.started && loc.ly >= -2.0 && Math.abs(loc.lx) < 6.0 && loc.ly <= leg.length) {
-            ts.started = true;
+          if (leg.type === 'traffic') {
+            const ts = route.trafficState[leg.idx];
+            const loc = worldToLegLocal(state.x, state.y, leg);
+            if (!ts.started && loc.ly >= -2.0 && Math.abs(loc.lx) < 6.0 && loc.ly <= leg.length) {
+              ts.started = true;
+            }
+            if (ts.started) {
+              if (state.role === 'tutor') {
+                ts.localT += dt;
+              } else {
+                const nextTc = getCommuteTrafficPos(leg, { localT: ts.localT + dt });
+                let blocked = false;
+                if (nextTc.leadActive) {
+                  const lr = legRect(leg, -2.65, nextTc.leadY, -0.95, nextTc.leadY + 4.0);
+                  if (rectHitsCar(lr, state.x, state.y, state.heading)) blocked = true;
+                }
+                if (!blocked) ts.localT += dt;
+              }
+            }
           }
-          if (ts.started) {
-            if (state.role === 'tutor') {
-              ts.localT += dt;
-            } else {
-              const nextTc = getCommuteTrafficPos(leg, { localT: ts.localT + dt });
-              let blocked = false;
-              if (nextTc.leadActive) {
-                const lr = legRect(leg, -2.65, nextTc.leadY, -0.95, nextTc.leadY + 4.0);
-                if (rectHitsCar(lr, state.x, state.y, state.heading)) blocked = true;
+          if ((leg.type === 'overtake' || leg.type === 'traffic') && state.commute.trafficLevel !== 'off') {
+            const npc = route.npcState[leg.idx];
+            const distL = distToLeg(leg, state.x, state.y);
+            if (distL < 60) {
+              const loc = worldToLegLocal(state.x, state.y, leg);
+              // Oncoming vehicle defensive yield (freeze if player car is <= 3.2m directly ahead in opposite lane)
+              if (hasCommuteOncoming(leg)) {
+                const onc = getCommuteOncomingPos(leg, npc);
+                let oncYield = false;
+                if (onc.active && Math.abs(loc.lx - 1.8) < 1.55) {
+                  const gapAhead = (onc.y - (loc.ly + CAR.length / 2));
+                  if (gapAhead >= -0.4 && gapAhead <= 3.2) oncYield = true;
+                }
+                if (!oncYield) {
+                  const nextOnc = getCommuteOncomingPos(leg, { oncT: npc.oncT + dt });
+                  if (nextOnc.active && rectHitsCar(legRect(leg, 1.02, nextOnc.y, 2.58, nextOnc.y + 3.6), state.x, state.y, state.heading)) {
+                    oncYield = true;
+                  }
+                }
+                if (!oncYield) npc.oncT += dt;
               }
-              if (nextTc.sideActive) {
-                const sr = legRect(leg, 0.85, nextTc.sideY, 2.65, nextTc.sideY + 4.2);
-                if (rectHitsCar(sr, state.x, state.y, state.heading)) blocked = true;
+              // Slow moving scooter on left of overtake leg with defensive yield
+              if (leg.type === 'overtake') {
+                if (!npc.scooterStarted && loc.ly >= -8.0 && Math.abs(loc.lx) < 6.0 && loc.ly <= leg.length) {
+                  npc.scooterStarted = true;
+                }
+                if (npc.scooterStarted) {
+                  const sc = getCommuteScooterPos(leg, npc);
+                  let scYield = false;
+                  if (sc.active && Math.abs(loc.lx - (-2.85)) < 1.25) {
+                    const gapAhead = (loc.ly - CAR.length / 2) - (sc.y + 1.8);
+                    if (gapAhead >= -0.4 && gapAhead <= 3.2) scYield = true;
+                  }
+                  if (!scYield) {
+                    const nextSc = getCommuteScooterPos(leg, { scooterT: npc.scooterT + dt });
+                    if (nextSc.active && rectHitsCar(legRect(leg, -3.13, nextSc.y, -2.57, nextSc.y + 1.8), state.x, state.y, state.heading)) {
+                      scYield = true;
+                    }
+                  }
+                  if (!scYield) npc.scooterT += dt;
+                }
               }
-              if (!blocked) ts.localT += dt;
             }
           }
         }
@@ -1697,11 +1867,51 @@
     const route = c.route;
     if (!route || !route.waypoints.length) return;
 
+    if (c.potholeNoticeTimer > 0) {
+      c.potholeNoticeTimer = Math.max(0, c.potholeNoticeTimer - dt);
+      if (c.potholeNoticeTimer === 0) {
+        c.potholeNotice = '';
+        c.potholeNoticeKind = '';
+      }
+    }
+
     // Hit counter (edge-triggered)
     if (state.collision && !c.wasColliding) {
       c.hits++;
     }
     c.wasColliding = Boolean(state.collision);
+
+    // Tire-only pothole check (fl, fr, rl, rr)
+    if (route.potholes && route.potholes.length) {
+      const wp = getWheelPositions(state.x, state.y, state.heading);
+      const tires = [wp.fl, wp.fr, wp.rl, wp.rr];
+      const speedKmhNow = Math.abs(state.actualSpeed) * 3.6;
+      for (const ph of route.potholes) {
+        if (c.hitPotholeIds.has(ph.id)) continue;
+        if (Math.hypot(ph.x - state.x, ph.y - state.y) > 5.0) continue;
+        let touched = false;
+        for (const t of tires) {
+          if (Math.hypot(t.x - ph.x, t.y - ph.y) <= ph.r + 0.10) {
+            touched = true;
+            break;
+          }
+        }
+        if (touched) {
+          c.hitPotholeIds.add(ph.id);
+          if (speedKmhNow > 8.5) {
+            c.potholeHits++;
+            state.joltTimer = 0.25;
+            c.potholeNotice = 'Pothole hit fast! Slow to \u22648 km/h or straddle between Blue & Green dots.';
+            c.potholeNoticeKind = 'alert';
+            c.potholeNoticeTimer = 2.5;
+          } else {
+            c.potholeNotice = 'Controlled slow roll over pothole.';
+            c.potholeNoticeKind = 'success';
+            c.potholeNoticeTimer = 1.8;
+          }
+        }
+      }
+    }
 
     // Closest waypoint & leg tracking
     const wps = route.waypoints;
@@ -1922,12 +2132,15 @@
       const c = state.commute;
       if (c.complete) {
         coachBar.className = 'coach success';
-        coachText.textContent = `COMMUTE COMPLETE! ${c.totalDist}m finished \u2022 Hits: ${c.hits} \u2022 Opposite-Lane: ${c.oppEvents}. Tap New Route for another randomized journey!`;
+        coachText.textContent = `COMMUTE COMPLETE! ${c.totalDist}m finished \u2022 Hits: ${c.hits} \u2022 Opposite-Lane: ${c.oppEvents} \u2022 Potholes: ${c.potholeHits}. Tap New Route for another randomized journey!`;
+      } else if (c.potholeNotice) {
+        coachBar.className = c.potholeNoticeKind === 'alert' ? 'coach alert' : 'coach success';
+        coachText.textContent = c.potholeNotice;
       } else if (c.oppLane) {
         coachBar.className = 'coach alert';
         coachText.textContent = 'OPPOSITE LANE! Stay left of the yellow centerline (Indian RHD).';
       } else {
-        coachText.textContent = `CITY COMMUTE (Seed #${c.seed}): Keep Left (RHD). ${c.cueText} \u2022 Use Reset to retry same route or New Route for a fresh map.`;
+        coachText.textContent = `CITY COMMUTE (Seed #${c.seed}): Keep Left (RHD). ${c.cueText} \u2022 Straddle potholes or slow \u22648 km/h.`;
       }
     } else if (state.mode === 'lab') {
       const turns = Math.abs(state.steerDeg / 360).toFixed(2);
@@ -2098,6 +2311,27 @@
             ctx.textAlign = 'center';
             ctx.fillText('ARRIVAL', (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
             ctx.textAlign = 'left';
+          }
+        }
+        if (route.potholes) {
+          for (const ph of route.potholes) {
+            if (Math.hypot(ph.x - state.x, ph.y - state.y) > 65) continue;
+            const ps = toScr(ph.x, ph.y);
+            const pr = Math.max(3, ph.r * ppm);
+            ctx.save();
+            ctx.translate(ps.x, ps.y);
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pr * 1.05, pr * 0.85, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(pr * 0.12, -pr * 0.08, pr * 0.55, pr * 0.42, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
       }
@@ -2478,6 +2712,10 @@
     }
     const ctx = cockCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state.joltTimer > 0) {
+      const amp = 3 * (state.joltTimer / 0.25);
+      ctx.translate(Math.sin(state.joltTimer * 120) * amp, Math.cos(state.joltTimer * 170) * amp);
+    }
 
     const isRev = state.gear === 'R';
     if (cockpitLabel) {
@@ -2589,6 +2827,31 @@
             drawWorldLine3D(b2.x, b2.y, b3.x, b3.y, '#22c55e', 3);
             drawWorldLine3D(b3.x, b3.y, b4.x, b4.y, '#22c55e', 3);
             drawWorldLine3D(b4.x, b4.y, b1.x, b1.y, '#22c55e', 3);
+          }
+        }
+        if (route.potholes) {
+          for (const ph of route.potholes) {
+            if (Math.hypot(ph.x - state.x, ph.y - state.y) > 65) continue;
+            const c = worldToCam(ph.x, ph.y, 0);
+            if (c.z <= 0.35 || c.z > 48) continue;
+            const p = project(c);
+            if (!p) continue;
+            const rx = Math.max(3, (ph.r / c.z) * focal);
+            const ry = Math.max(1.5, rx * 0.28);
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(rx * 0.12, 0, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
       }
@@ -3106,6 +3369,14 @@
   document.getElementById('btnXray').onclick = (e) => { state.showXray = !state.showXray; e.target.classList.toggle('active', state.showXray); };
   document.getElementById('btnUnwind').onclick = (e) => { state.autoUnwind = !state.autoUnwind; e.target.classList.toggle('active', state.autoUnwind); };
   document.getElementById('btnReset').onclick = () => resetScenario(false);
+  if (btnTrafficLevel) {
+    btnTrafficLevel.onclick = () => {
+      const order = ['normal', 'light', 'off'];
+      const cur = order.indexOf(state.commute.trafficLevel);
+      state.commute.trafficLevel = order[(cur + 1) % order.length];
+      updateCommuteUI();
+    };
+  }
   if (btnNewRoute) {
     btnNewRoute.onclick = () => {
       state.commute.seed = Math.floor(Math.random() * 900000) + 100000;
