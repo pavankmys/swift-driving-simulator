@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Swift RHD Beginner Driving Notes — Indian Roads &amp; KA-41 DL Track</title>
+<title>Tata Nexon.ev Creative 45 RHD Beginner Driving Notes — Indian Roads &amp; KA-41 DL Track</title>
 <style>
   body { margin: 0; padding: 16px; background: #0f172a; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.55; max-width: 780px; margin-inline: auto; }
   h1 { color: #38bdf8; font-size: 22px; margin-bottom: 6px; }
@@ -11,54 +11,67 @@
   h3 { color: #22c55e; font-size: 15px; margin-top: 14px; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
   .warn { color: #fbbf24; font-weight: 600; }
-  .back { display: inline-block; margin-bottom: 12px; padding: 7px 12px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 13px; }
+  .back { display: inline-block; margin-bottom: 12px; padding: 7px 12px; background: #0284c7; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 13px; -webkit-touch-callout: none; }
   ul { padding-left: 20px; margin: 6px 0; }
   li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
-  <a class="back" href="./">&larr; Back to Swift Driving Simulator</a>
-  <h1>Swift RHD Beginner Driving Notes</h1>
-  <p style="color:#94a3b8;font-size:13px;margin-top:0;">Indian Roads &amp; Jnanabharathi (KA-41 Bengaluru) Automated DL Test Track</p>
+  <a class="back" href="index.html">&larr; Back to Nexon.ev Driving Simulator</a>
+  <h1>Tata Nexon.ev Creative 45 RHD Beginner Driving Notes</h1>
+  <p style="color:#94a3b8;font-size:13px;margin-top:0;">Indian Roads &amp; Jnanabharathi (KA-41 Bengaluru) Automated DL Test Track &bull; 3,995 &times; 1,802 &times; 1,625 mm &bull; 190 mm GC &bull; 5.3 m Turning Radius &bull; 45 kWh LFP (142 bhp / 215 Nm, P/R/N/D)</p>
 
   <div class="card">
     <h2 style="margin-top:0;">Golden Basics (Read First)</h2>
     <ul>
-      <li><b>Steering Measurement:</b> Swift turns <b>1.5 full turns (540&deg;)</b> each side. Lane shift = <code>30&deg;&ndash;60&deg;</code>; city corner = <code>1.0&ndash;1.3 turns</code>; U-turn = <code>1.5 turns</code> (Full Lock).</li>
+      <li><b>Steering Measurement:</b> Nexon.ev turns <b>~1.5 full turns (540&deg;)</b> each side with a <b>5.3 m turning radius</b>. Lane shift = <code>30&deg;&ndash;60&deg;</code>; city corner = <code>1.0&ndash;1.3 turns</code>; U-turn = <code>1.5 turns</code> (Full Lock).</li>
       <li><b>Rear-Wheel Cut-In:</b> Rear tires always follow a tighter arc than front tires. Turning too early clips the inside curb.</li>
-      <li><b>Slow Speed = Easy Steering:</b> Slow down to <code>5&ndash;10 km/h</code> before tight turns, narrow gaps, and parking.</li>
+      <li><b>Slow Speed = Easy Steering:</b> Slow down to <code>5&ndash;10 km/h</code> (gentle brake control in Creep mode) before tight turns, narrow gaps, and parking.</li>
       <li><b>Unwind Early:</b> Start unwinding smoothly as the nose reaches ~70% of the turn so the wheel reaches <code>0&deg;</code> right as you straighten out.</li>
+      <li><b>SUV Stance:</b> At <b>1,802 mm wide</b> with a taller hood, higher seating, and <b>190 mm ground clearance</b>, leave extra side margin in tight gaps.</li>
     </ul>
   </div>
 
-  <div class="card"><h3>1. Steering Lab</h3><ul><li>Practice <code>90&deg;</code>, <code>180&deg;</code> (0.5 turn), <code>360&deg;</code> (1 turn), and <code>540&deg;</code> (1.5 full lock) slowly.</li><li><span class="warn">Watch out:</span> Rear inside tire cuts tightly inward while front outside bumper swings wide.</li></ul></div>
+  <div class="card">
+    <h2 style="margin-top:0;">EV Beginner Essentials (Before You Drive)</h2>
+    <ul>
+      <li><b>Right Foot Only:</b> Use your right foot for both <b>Accelerator &amp; Brake</b>. No clutch or gear shifting—rest your left foot on the dead pedal.</li>
+      <li><b>Drive Modes (Eco / City / Sport):</b> Start in <b>Eco</b> or <b>City</b> for smooth throttle. Avoid <b>Sport</b> (<code>215 Nm</code> instant torque) in tight streets or parking.</li>
+      <li><b>Regen Levels (L0&ndash;L3 via Paddles):</b> <code>L0</code> coasting, <code>L1&ndash;L2</code> smooth city driving, <code>L3</code> strong regen (ease off the pedal smoothly).</li>
+      <li><b>Creep Mode (D / R) &amp; EPB + Auto Hold:</b> Release the brake in <b>D</b> or <b>R</b> to creep gently and modulate speed with the brake pedal. Use <b>Auto Hold</b> in traffic and <b>Hill Hold / Descent Control</b> on slopes.</li>
+      <li><b>Silent EV Awareness:</b> Pedestrians, cyclists, and two-wheelers on Indian roads won't hear an engine—stay alert and use gentle horn taps when needed.</li>
+      <li><b>45 kWh LFP Battery &amp; Charging:</b> Daily <b>20&ndash;80%</b> is convenient; do a <b>periodic 100% charge</b> for LFP BMS calibration. 15A socket <code>~17.5h</code> | 7.2 kW AC <code>~6.6h</code> | 60 kW DC (10&ndash;80%) <code>~40m</code>.</li>
+    </ul>
+  </div>
 
-  <div class="card"><h3>2. Left Turn (Tight Inside Turn)</h3><ul><li>Stay in the <b>left lane</b> at <code>5&ndash;8 km/h</code>. Wait until your <b>Left ORVM</b> reaches the curb corner, then turn <b>~1.2&ndash;1.4 turns Left</b> and unwind early.</li><li><span class="warn">Watch out:</span> Turning too early clips the footpath with the rear-left tire; turning/unwinding late pushes you into oncoming traffic.</li></ul></div>
+  <div class="card"><h3>1. Steering Lab</h3><ul><li>In <b>D</b> (<code>Eco</code>/<code>City</code>, Regen <code>L1</code>/<code>L2</code>), practice <code>90&deg;</code>, <code>180&deg;</code> (0.5 turn), <code>360&deg;</code> (1 turn), and <code>540&deg;</code> (1.5 full lock) slowly in Creep mode.</li><li><span class="warn">Watch out:</span> The <b>amber rear-inside tire</b> cuts tightly inward while the front outside bumper swings wide (<code>5.3 m</code> turning radius, <code>1.80 m</code> width).</li></ul></div>
 
-  <div class="card"><h3>3. Right Turn (Wide Turn Across Traffic)</h3><ul><li>Approach near the centerline, indicate right, pull <b>deep past the intersection midpoint</b>, turn <b>~1.1&ndash;1.3 turns Right</b> into the far-left lane, and unwind smoothly.</li><li><span class="warn">Watch out:</span> Cutting the corner early puts you head-on into oncoming traffic.</li></ul></div>
+  <div class="card"><h3>2. Left Turn (Tight Inside Turn)</h3><ul><li>Stay in the <b>left lane</b> at <code>5&ndash;8 km/h</code> in <b>D (Creep mode)</b>. Wait until your <b>Left ORVM</b> reaches/clears the curb corner, turn <b>~1.2&ndash;1.4 turns Left</b>, and unwind early as the tall hood aligns.</li><li><span class="warn">Watch out:</span> Turning too early clips the footpath with the rear-left tire; turning/unwinding late pushes you into oncoming traffic.</li></ul></div>
 
-  <div class="card"><h3>4. Left-Side Judgment</h3><ul><li>Use a lower-left windshield/hood reference (<b>Blue Dot</b>) aligned with your left-front tire. Keep it to the right of parked bikes/drains.</li><li><span class="warn">Watch out:</span> Don't stare at obstacles—look ahead along the clear gap. Remember Left ORVM sticks out ~15 cm.</li></ul></div>
+  <div class="card"><h3>3. Right Turn (Wide Turn Across Traffic)</h3><ul><li>Approach near the centerline in <b>Eco/City</b> mode, indicate right, pull <b>deep past the intersection midpoint</b>, turn <b>~1.1&ndash;1.3 turns Right</b> into the far-left lane, and unwind smoothly.</li><li><span class="warn">Watch out:</span> Cutting the corner early puts you head-on into oncoming traffic; under-turning with a <code>5.3 m</code> radius pushes you toward the far-right curb.</li></ul></div>
 
-  <div class="card"><h3>5. Right-Side Judgment</h3><ul><li>Use your lower-right reference (<b>Green Dot</b>) and Right ORVM to judge dividers and oncoming autos.</li><li><span class="warn">Watch out:</span> Avoid hugging the right side just because it's easier to see—leave a 30&ndash;50 cm buffer from dividers.</li></ul></div>
+  <div class="card"><h3>4. Left-Side Judgment</h3><ul><li>With a <b>1,802 mm wide</b> body and taller hood, use a lower-left windshield/hood reference (<b>Blue Dot</b>) aligned with your left-front tire. Keep it right of parked bikes/drains.</li><li><span class="warn">Watch out:</span> Don't stare at obstacles—look ahead along the clear gap. Remember the <b>Left ORVM sticks out ~16&ndash;18 cm</b> beyond the door.</li></ul></div>
 
-  <div class="card"><h3>6. Lane Change</h3><ul><li><b>Mirror &rarr; Blind Spot &rarr; Indicator</b>, then steer <b>very gently (30&deg;&ndash;60&deg;)</b> to glide smoothly into the next lane.</li><li><span class="warn">Watch out:</span> Never turn 180&deg; during a lane change—that causes a sharp swerve.</li></ul></div>
+  <div class="card"><h3>5. Right-Side Judgment</h3><ul><li>Use your higher seating position, lower-right hood reference (<b>Green Dot</b>), and Right ORVM to judge dividers and oncoming autos.</li><li><span class="warn">Watch out:</span> Avoid hugging the right side just because it's easier to see—leave a <code>30&ndash;50 cm</code> buffer from dividers for your <code>1.80 m</code> width.</li></ul></div>
 
-  <div class="card"><h3>7. Narrow Road</h3><ul><li>Crawl at <code>4&ndash;6 km/h</code> tracking both Blue &amp; Green references. If an oncoming vehicle approaches, stop calmly on your left to yield.</li><li><span class="warn">Watch out:</span> Rushing through narrow gaps; pausing 3 seconds is always safer than scraping a mirror.</li></ul></div>
+  <div class="card"><h3>6. Lane Change</h3><ul><li><b>Mirror &rarr; Blind Spot &rarr; Indicator</b>, then steer <b>very gently (30&deg;&ndash;60&deg;)</b> with smooth throttle to glide into the next lane.</li><li><span class="warn">Watch out:</span> Never yank the wheel 180&deg;—and remember two-wheelers in your blind spot may not hear a silent EV.</li></ul></div>
 
-  <div class="card"><h3>8. Bumper-to-Bumper Traffic</h3><ul><li>Use slow creep in 1st gear. <b>Tyres + Tarmac Rule:</b> Stop while you can still see the front car's rear tires touching the road over your hood (~1.2&ndash;1.5 m).</li><li><span class="warn">Watch out:</span> Tailgating too close or drifting sideways into adjacent lanes/scooters.</li></ul></div>
+  <div class="card"><h3>7. Narrow Road</h3><ul><li>Use <b>D + Creep mode</b> at <code>4&ndash;6 km/h</code> (<code>Eco</code>/<code>City</code>) tracking both Blue &amp; Green references. If an oncoming vehicle approaches, stop calmly on your left (let <b>Auto Hold</b> hold you steady) to yield.</li><li><span class="warn">Watch out:</span> Rushing through narrow gaps with a <code>1.80 m</code> SUV + <code>16&ndash;18 cm</code> ORVM overhang; silent EVs need gentle horn taps near pedestrians.</li></ul></div>
 
-  <div class="card"><h3>9. U-Turn</h3><ul><li>Signal right, <b>hug the left side</b> first for maximum room, pull slightly past the median tip, apply <b>Full Lock Right (1.5 turns)</b>, and unwind cleanly.</li><li><span class="warn">Watch out:</span> Turning before the median tip (rear-right clips median) or starting too close to the median.</li></ul></div>
+  <div class="card"><h3>8. Bumper-to-Bumper Traffic</h3><ul><li>Use <b>D + Creep mode</b> in <code>Eco</code>/<code>City</code> with <b>Auto Hold ON</b>. <b>Tyres + Tarmac Rule:</b> Stop while you can still see the front car's rear tires touching the road over your taller hood (~<code>1.2&ndash;1.5 m</code>).</li><li><span class="warn">Watch out:</span> Tailgating too close (taller hood hides low bumpers/scooters) or forgetting scooters sneaking into your silent left blind spot.</li></ul></div>
 
-  <div class="card"><h3>10. Reverse Bay Parking</h3><ul><li>In Reverse, the car pivots on the <b>rear axle</b>. Steer in the direction you want the rear to go (Left = rear goes Left). Crawl at <code>3&ndash;5 km/h</code> and straighten to <code>0&deg;</code> once parallel.</li><li><span class="warn">Watch out:</span> Front outside bumper swinging wide in the opposite direction.</li></ul></div>
+  <div class="card"><h3>9. U-Turn</h3><ul><li>Signal right, <b>hug the left side</b> first for maximum room (vital for the <b>5.3 m turning radius</b>), pull slightly past the median tip in <b>D + Creep</b>, apply <b>Full Lock Right (1.5 turns)</b>, and unwind cleanly.</li><li><span class="warn">Watch out:</span> Turning before the median tip (rear-right clips median) or starting too close to the median.</li></ul></div>
+
+  <div class="card"><h3>10. Reverse Bay Parking</h3><ul><li>In <b>R + Creep mode</b>, the car pivots on the <b>rear axle</b>. Steer in the direction you want the rear to go (Left = rear goes Left). Crawl at <code>3&ndash;5 km/h</code> combining <b>Reverse Camera guidelines + Rear Sensors + both ORVMs</b> (note: <b>Creative 45 has NO 360&deg; camera</b>), straighten to <code>0&deg;</code> once parallel, and shift to <b>P</b>.</li><li><span class="warn">Watch out:</span> Relying only on the camera, turning too fast, or forgetting the front outside bumper swinging wide.</li></ul></div>
 
   <div class="card">
     <h2 style="margin-top:0;">11. Jnanabharathi (KA-41) Automated DL Track</h2>
-    <p><span class="warn">Pre-Test Rule:</span> Fasten your <b>seatbelt BEFORE moving</b>. Zero tolerance for hitting sensor poles, curbs, or lines!</p>
+    <p><span class="warn">Pre-Test Checklist:</span> Fasten your <b>seatbelt BEFORE moving</b>, adjust ORVMs, select <b>Eco/City</b> mode (Regen <code>L1</code>/<code>L2</code>), and keep <b>Auto Hold ON</b>. Zero tolerance for hitting sensor poles, curbs, or lines!</p>
     <ul>
-      <li><b>1. Figure-8 Track:</b> Keep steady slow speed (<code>5&ndash;8 km/h</code>). Unwind smoothly at the center crossover before turning the other way. Don't clip the inner island cones with your rear tire.</li>
-      <li><b>2. H-Track:</b> Drive straight up left arm &rarr; stop in top sensor box &rarr; shift to <b>R</b> &rarr; reverse smoothly across crossbar into bottom-right arm &rarr; shift to <b>D</b> and exit straight up right arm.</li>
-      <li><b>3. S-Reverse:</b> Crawl at <code>3&ndash;5 km/h</code> in Reverse, watching both mirrors. Use smooth small steering adjustments (<code>90&deg;&ndash;220&deg;</code>)—avoid over-steering.</li>
-      <li><b>4. Gradient Ramp (Handbrake Method):</b> Stop cleanly inside the yellow Stop Box &rarr; pull <b>handbrake UP</b> &rarr; hold 2+ seconds &rarr; in 1st gear, press gentle gas + release clutch to <b>biting point</b> (feel hood lift) &rarr; release handbrake and climb smoothly. <span class="warn">Rolling back &gt; 30 cm = instant FAIL.</span></li>
+      <li><b>1. Figure-8 Track:</b> Keep steady slow speed (<code>5&ndash;8 km/h</code>) in <b>D + Creep mode</b>. Unwind smoothly at the center crossover before turning the other way, minding the <code>5.3 m</code> turning radius and <code>1.80 m</code> width.</li>
+      <li><b>2. H-Track:</b> Drive straight up left arm in <b>D</b> &rarr; stop in top sensor box &rarr; shift to <b>R</b> &rarr; reverse smoothly in Creep mode (using both ORVMs + Reverse Camera + rear sensors) across crossbar into bottom-right arm &rarr; shift to <b>D</b> and exit straight up right arm.</li>
+      <li><b>3. S-Reverse:</b> Crawl at <code>3&ndash;5 km/h</code> in <b>R + Creep mode</b>, watching both ORVMs alongside Reverse Camera guidelines &amp; rear sensors. Use smooth small steering adjustments (<code>90&deg;&ndash;220&deg;</code>).</li>
+      <li><b>4. Gradient Ramp (Nexon.ev — Auto Hold / Hill Hold):</b> Stop cleanly inside the yellow Stop Box in <b>D</b> &rarr; let <b>Auto Hold / Hill Hold</b> keep the SUV steady for 2+ seconds (zero rollback) &rarr; press the accelerator smoothly to climb over the top. <span class="warn">Rolling back &gt; 30 cm = instant ADTT FAIL.</span><br /><span style="color:#94a3b8;font-size:13px;"><i>Manual RTO Test Car Note:</i> If testing in a manual car, stop in the box, pull the <b>handbrake UP</b> for 2+ seconds, hold 1st gear + gentle gas (<code>~1500 RPM</code>) at the <b>clutch biting point</b> until the hood lifts, then release the handbrake smoothly.</span></li>
     </ul>
   </div>
 </body>

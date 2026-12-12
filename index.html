@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Swift RHD — Steering &amp; Judgment Simulator (India)</title>
+<title>Nexon.ev Creative 45 RHD — Steering &amp; Judgment Simulator (India)</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -26,7 +26,7 @@
     overscroll-behavior: none;
   }
   .app {
-    display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100vw;
+    display: flex; flex-direction: column; height: 100vh; height: -webkit-fill-available; height: 100dvh; height: var(--app-h, 100dvh); width: 100vw;
   }
   /* Top Bar */
   .topbar {
@@ -65,6 +65,16 @@
   .toggles {
     display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
   }
+  .toggle-link {
+    display: inline-flex; align-items: center; text-decoration: none;
+    background: var(--panel); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    -webkit-touch-callout: none;
+  }
+  .toggle-link:active { transform: scale(0.97); }
+  .ev-controls { display: flex; gap: 4px; align-items: center; }
+  .ev-btn { padding: 4px 8px; font-size: 11px; white-space: nowrap; }
 
   /* Coach Banner */
   .coach {
@@ -99,14 +109,14 @@
 
   /* Viewports */
   .viewports {
-    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 2px;
     background: var(--border); min-height: 0; position: relative;
   }
   .vp-box {
     position: relative; background: #0b1120; overflow: hidden; min-height: 0;
   }
   .vp-box canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block;
     touch-action: none;
   }
   .vp-label {
@@ -125,7 +135,8 @@
   /* Controls Deck */
   .controls {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 12px; background: var(--panel-2); border-top: 1px solid var(--border);
+    padding: 8px 12px; padding-bottom: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom));
+    background: var(--panel-2); border-top: 1px solid var(--border);
     min-height: 138px;
   }
   .ctrl-left, .ctrl-right {
@@ -179,6 +190,9 @@
   /* Responsive for iPad / Tablets (Portrait 768-834px & Landscape 1024-1180px) */
   @media (max-width: 1180px) {
     .modes {
+      order: 3;
+      flex: 1 0 100%;
+      width: 100%;
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -196,6 +210,12 @@
       scrollbar-width: none;
     }
     .ka41-bar::-webkit-scrollbar { display: none; }
+    #commuteBar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  }
+
+  /* Stack Viewports Vertically on iPad Portrait */
+  @media (orientation: portrait) and (max-width: 900px) {
+    .viewports { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   }
 
   /* Responsive for Portrait Phones (Android / iPhone) */
@@ -210,20 +230,35 @@
     .modes::-webkit-scrollbar { display: none; }
     .modes button { white-space: nowrap; flex-shrink: 0; padding: 4px 8px; font-size: 11px; }
     .toggles { margin-left: auto; gap: 3px; }
-    .toggles button { padding: 4px 6px; font-size: 10px; }
+    .toggles button, .toggles .toggle-link { padding: 4px 6px; font-size: 10px; }
     .coach { padding: 4px 8px; font-size: 11px; min-height: 24px; }
     .ka41-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; padding: 4px 6px; gap: 4px; }
     .ka41-stage-btn { white-space: nowrap; flex-shrink: 0; }
+    #commuteBar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
     .viewports { grid-template-columns: 1fr; grid-template-rows: 1.15fr 0.85fr; min-height: 220px; }
     .vp-label, .vp-sub { font-size: 10px; padding: 2px 5px; }
-    .controls { padding: 4px 6px; min-height: 108px; gap: 4px; }
-    .ctrl-left, .ctrl-right { min-width: 78px; gap: 4px; }
-    .wheel-stage { width: 78px; height: 78px; }
-    .wheel-svg { width: 74px; height: 74px; }
-    .steer-meter, .steer-ticks { width: 142px; }
+    .controls { padding: 4px 6px; padding-bottom: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); min-height: 108px; gap: 4px; }
+    .ctrl-left { min-width: 0; flex: 1 1 0; max-width: 132px; gap: 3px; }
+    .ctrl-left .ctrl-row { gap: 3px; flex-wrap: nowrap; }
+    .ctrl-right { min-width: 68px; flex: 0 0 auto; gap: 3px; }
+    #btnGearD, #btnGearR, #btnSpeedDown, #btnSpeedUp { padding: 4px 5px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+    #speedReadout { min-width: 40px !important; font-size: 10px !important; }
+    #steerSpeedSlider { width: 44px !important; }
+    #steerSpeedVal { min-width: 28px !important; font-size: 9px !important; }
+    .ctrl-left .ctrl-row span { font-size: 9px !important; }
+    .ev-controls { flex-direction: column; align-items: stretch; gap: 3px; width: 100%; }
+    .ev-btn { padding: 3px 5px; font-size: 9.5px; line-height: 1.15; text-align: center; }
+    .kb-hint { display: none; }
+    .wheel-wrap { flex: 0 0 auto; min-width: 0; }
+    .wheel-wrap .ctrl-row { gap: 4px !important; }
+    #btnStepL, #btnStepR { padding: 4px 5px; font-size: 10px; white-space: nowrap; }
+    .wheel-stage { width: 68px; height: 68px; }
+    .wheel-svg { width: 64px; height: 64px; }
+    .steer-meter, .steer-ticks { width: 124px; }
+    .steer-ticks { font-size: 8px; }
     .steer-readout { font-size: 10px; }
     .steer-sub { font-size: 9px; }
-    .pedal { padding: 10px 8px; font-size: 12px; min-width: 74px; }
+    .pedal { padding: 8px 6px; font-size: 11px; min-width: 68px; }
     button { padding: 4px 7px; font-size: 11px; }
   }
 </style>
@@ -232,7 +267,7 @@
 <div class="app">
   <!-- Top Bar -->
   <div class="topbar">
-    <div class="brand">SWIFT RHD</div>
+    <div class="brand">NEXON.EV 45</div>
     <div class="role-switch" title="Switch between automated Tutor demo and manual Driver control">
       <button id="btnRoleTutor" class="role-btn tutor">Tutor (Auto)</button>
       <button id="btnRoleDriver" class="role-btn active">Driver (You)</button>
@@ -252,6 +287,7 @@
       <button class="mode-btn" data-mode="ka41">12. KA-41 DL Track</button>
     </div>
     <div class="toggles">
+      <a href="notes.html" class="toggle-link" title="Open Nexon.ev Driving Notes">Guide</a>
       <button id="btnTilt" title="Use iPad/Android gyro &amp; accelerometer to steer by tilting">Tilt Steer</button>
       <button id="btnArcs" class="active">Arcs</button>
       <button id="btnXray" class="active">X-Ray</button>
@@ -290,7 +326,7 @@
   <div class="viewports">
     <div class="vp-box">
       <canvas id="topCanvas"></canvas>
-      <div class="vp-label">Top-Down View (Swift 3.86m &times; 1.74m)</div>
+      <div class="vp-label">Top-Down View (Nexon.ev 4.00m &times; 1.80m)</div>
       <div class="vp-sub">Cyan = Front tires &bull; Amber = Inner rear cut-in &bull; Dashed = Bumper swing</div>
     </div>
     <div class="vp-box">
@@ -332,7 +368,7 @@
             <line x1="12" y1="50" x2="88" y2="50" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
             <line x1="50" y1="50" x2="50" y2="88" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
             <circle cx="50" cy="50" r="13" fill="#1e293b" stroke="#475569" stroke-width="3"/>
-            <text x="50" y="53" text-anchor="middle" font-size="8" fill="#38bdf8" font-weight="bold">SWIFT</text>
+            <text x="50" y="53" text-anchor="middle" font-size="8" fill="#38bdf8" font-weight="bold">NEXON</text>
           </svg>
         </div>
         <button id="btnStepR">+90&deg;</button>
@@ -346,29 +382,34 @@
         <span>1.5L</span><span>1.0L</span><span>0.5L</span><span>0°</span><span>0.5R</span><span>1.0R</span><span>1.5R</span>
       </div>
       <div class="steer-readout" id="steerReadout">0&deg; Center (0.00 turn)</div>
-      <div class="steer-sub" id="wheelAngleSub">Front Tires: 0.0&deg; &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;">Tap to Center</a></div>
+      <div class="steer-sub" id="wheelAngleSub"><span id="tireAngleText">Front Tires: 0.0&deg;</span> &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;-webkit-touch-callout:none;">Tap to Center</a></div>
     </div>
 
     <div class="ctrl-right" style="align-items:flex-end;">
       <button class="pedal" id="btnDrive">START<br/>MOVE</button>
-      <div style="font-size:10px; color:var(--muted); text-align:right;">&larr;/&rarr; steer &bull; &uarr;/&darr; speed<br/>Space: move/stop</div>
+      <div class="ev-controls">
+        <button id="btnDriveMode" class="ev-btn active" title="Cycle Nexon.ev Drive Mode: Eco / City / Sport">Mode: City</button>
+        <button id="btnRegen" class="ev-btn active" title="Cycle Regenerative Braking Level: L0–L3">Regen: L2</button>
+        <button id="btnAutoHold" class="ev-btn good" title="Toggle Auto Hold / Hill Hold on inclines">Auto Hold: ON</button>
+      </div>
+      <div class="kb-hint" style="font-size:10px; color:var(--muted); text-align:right;">&larr;/&rarr; steer &bull; &uarr;/&darr; speed<br/>Space: move/stop</div>
     </div>
   </div>
 </div>
 
 <script>
 (() => {
-  // === SWIFT HATCHBACK DIMENSIONS (meters) ===
+  // === NEXON.EV CREATIVE 45 DIMENSIONS (meters) ===
   const CAR = {
-    length: 3.86,
-    width: 1.735,
-    wheelbase: 2.45,
-    frontOverhang: 0.75,
-    rearOverhang: 0.66,
-    track: 1.52,
-    driverOffsetX: 0.40, // RHD: driver sits on the RIGHT side (+X in car-local coords, where +Y is forward)
+    length: 3.995,
+    width: 1.802,
+    wheelbase: 2.498,
+    frontOverhang: 0.78,
+    rearOverhang: 0.717,
+    track: 1.56,
+    driverOffsetX: 0.42, // RHD: driver sits on the RIGHT side (+X in car-local coords, where +Y is forward)
     maxSteerWheelDeg: 540, // 1.5 turns each way
-    maxTireDeg: 37.0 // ~4.9m kerb-to-kerb outer turning radius
+    maxTireDeg: 32.7 // 5.30m outer-front kerb-to-kerb turning radius
   };
 
   // === STATE ===
@@ -378,6 +419,9 @@
     x: 0, y: 0, heading: 0,
     steerDeg: 0, // -540 (left) to +540 (right)
     gear: 'D', // D | R
+    driveMode: 'city', // 'eco' | 'city' | 'sport'
+    regenLevel: 2, // 0 | 1 | 2 | 3
+    autoHold: true,
     speedKmh: 6, // 0 to 30 km/h, adjustable with Up/Down arrows, W/S, or +/- buttons
     actualSpeed: 0, // signed m/s with smooth acceleration/braking inertia
     steerRate: 300, // deg/sec for keyboard steering rotation
@@ -403,6 +447,8 @@
     gradHoldTime: 0,
     gradHoldComplete: false,
     joltTimer: 0,
+    safetyWarning: '',
+    safetyWarningTimer: 0,
     commute: {
       seed: 482913,
       route: null,
@@ -440,6 +486,8 @@
   const wheelStage = document.getElementById('wheelStage');
   const steerReadout = document.getElementById('steerReadout');
   const wheelAngleSub = document.getElementById('wheelAngleSub');
+  const tireAngleText = document.getElementById('tireAngleText');
+  const centerLink = document.getElementById('centerLink');
   const steerMeterFill = document.getElementById('steerMeterFill');
   const steerMeterTarget = document.getElementById('steerMeterTarget');
   const btnDrive = document.getElementById('btnDrive');
@@ -458,6 +506,9 @@
   const btnNewRoute = document.getElementById('btnNewRoute');
   const btnRoleTutor = document.getElementById('btnRoleTutor');
   const btnRoleDriver = document.getElementById('btnRoleDriver');
+  const btnDriveMode = document.getElementById('btnDriveMode');
+  const btnRegen = document.getElementById('btnRegen');
+  const btnAutoHold = document.getElementById('btnAutoHold');
 
   // === KA-41 JNANABHARATHI ADTT HELPERS ===
   function getEightPt(s) {
@@ -729,7 +780,7 @@
         leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Median' });
         const truckY = 15 + Math.floor(rng() * 3);
         leg.truckY = truckY;
-        leg.bendStart = truckY - 6.0;
+        leg.bendStart = truckY - 7.5;
         leg.staticObs.push({ type: 'parked', ...legRect(leg, -3.25, truckY, -1.35, truckY + 6.0), label: 'Slow Truck', color: '#f59e0b' });
         npcState[idx] = { oncT: 1.5 + rng() * 3.0, scooterT: 0, scooterStarted: false };
 
@@ -739,14 +790,14 @@
           let oppOk = false;
           if (ly < leg.bendStart) {
             lx = idx === 0 ? -1.25 : blendX(-1.8, -1.25, 0.5, 3.0, ly);
-          } else if (ly >= leg.bendStart && ly < truckY - 1.0) {
-            lx = blendX(-1.25, 1.25, leg.bendStart, truckY - 1.0, ly);
+          } else if (ly >= leg.bendStart && ly < truckY - 0.5) {
+            lx = blendX(-1.25, 0.90, leg.bendStart, truckY - 0.5, ly);
             oppOk = true;
-          } else if (ly >= truckY - 1.0 && ly <= truckY + 6.8) {
-            lx = 1.25;
+          } else if (ly >= truckY - 0.5 && ly <= truckY + 6.8) {
+            lx = 0.90;
             oppOk = true;
-          } else if (ly > truckY + 6.8 && ly <= truckY + 13.8) {
-            lx = blendX(1.25, -1.8, truckY + 6.8, truckY + 13.8, ly);
+          } else if (ly > truckY + 6.8 && ly <= truckY + 14.5) {
+            lx = blendX(0.90, -1.8, truckY + 6.8, truckY + 14.5, ly);
             oppOk = true;
           } else {
             lx = -1.8;
@@ -963,7 +1014,7 @@
       obs.push({ type: 'cone', x: 5.5, y: 11.2, r: 0.25 });
     } else if (mode === 'leftturn' || mode === 'rightturn') {
       // Indian RHD 4-way intersection: Main road along Y (X in [-3.6, +3.6]; LEFT lane is X in [-3.6, 0])
-      // Cross street along X (Y in [8.0, 15.0]; LEFT-turn target lane is Y in [11.5, 15.0] going -X; RIGHT-turn target lane is Y in [8.0, 11.5] going +X)
+      // Cross street along X (Y in [8.0, 15.0]; LEFT-turn target lane is Y in [8.0, 11.5] going -X; RIGHT-turn target lane is Y in [11.5, 15.0] going +X)
       obs.push({ type: 'curb', x1: -20, y1: -15, x2: -3.6, y2: 8.0, label: 'Left Curb' });
       obs.push({ type: 'curb', x1: 3.6, y1: -15, x2: 20, y2: 8.0, label: 'Right Curb' });
       obs.push({ type: 'curb', x1: -20, y1: 15.0, x2: -3.6, y2: 30, label: 'Far-Left Curb' });
@@ -1010,9 +1061,9 @@
       obs.push({ type: 'parked', x1: 0.75, y1: tc.sideY, x2: 2.55, y2: tc.sideY + 4.2, label: 'Adjacent SUV', color: '#64748b' });
     } else if (mode === 'uturn') {
       // Divided Indian road + median for U-turn
-      // Left curb at X = -4.0, Right curb at X = +7.5 (realistic 11.5m width for Swift 9.8m turning circle)
-      obs.push({ type: 'curb', x1: -16, y1: -15, x2: -4.0, y2: 35, label: 'Left Curb' });
-      obs.push({ type: 'curb', x1: 7.5, y1: -15, x2: 18, y2: 35, label: 'Right Curb' });
+      // Left curb at X = -4.2, Right curb at X = +8.0 (12.2m width matching 10.6m kerb / 11.6m wall-to-wall Nexon.ev U-turn)
+      obs.push({ type: 'curb', x1: -16, y1: -15, x2: -4.2, y2: 35, label: 'Left Curb' });
+      obs.push({ type: 'curb', x1: 8.0, y1: -15, x2: 18, y2: 35, label: 'Right Curb' });
       // Median divider at X in [-0.2, 0.3], ends at Y = 6.0 and resumes at Y = 17.0 (11m U-turn gap)
       obs.push({ type: 'curb', x1: -0.2, y1: -15, x2: 0.3, y2: 6.0, label: 'Median' });
       obs.push({ type: 'curb', x1: -0.2, y1: 17.0, x2: 0.3, y2: 35, label: 'Median' });
@@ -1100,6 +1151,8 @@
     state.tutorTimer = 0;
     state.trafficTime = 0;
     state.joltTimer = 0;
+    state.safetyWarning = '';
+    state.safetyWarningTimer = 0;
     if (!keepVariant) state.tutorVariant = 0;
     state.trails = { fl: [], fr: [], rl: [], rr: [] };
     if (state.mode === 'commute') {
@@ -1178,14 +1231,14 @@
 
   // Car center is midpoint of length; rear axle is offset backward from center
   function getRearAxleOffset() {
-    return (CAR.length / 2) - CAR.rearOverhang; // 1.93 - 0.66 = 1.27m behind center
+    return (CAR.length / 2) - CAR.rearOverhang; // 3.995/2 - 0.717 = 1.2805m behind center
   }
   function getFrontAxleOffset() {
-    return getRearAxleOffset() - CAR.wheelbase; // Wait: forward is +1.18m ahead of center
+    return getRearAxleOffset() - CAR.wheelbase; // Wait: forward is +1.2175m ahead of center
   }
   // Using Rear Axle (rx, ry) as reference:
   // Center is rx + sin(h)*rearToCenter, ry + cos(h)*rearToCenter
-  const REAR_TO_CENTER = (CAR.length / 2) - CAR.rearOverhang; // 1.27m
+  const REAR_TO_CENTER = (CAR.length / 2) - CAR.rearOverhang; // 1.2805m
 
   function localToWorld(lx, ly, cx, cy, h) {
     // lx = right (+), ly = forward (+), heading h = clockwise from North (+Y)
@@ -1208,8 +1261,8 @@
 
   function getWheelPositions(cx, cy, h) {
     const ht = CAR.track / 2;
-    const fy = -REAR_TO_CENTER + CAR.wheelbase; // +1.18m
-    const ry = -REAR_TO_CENTER; // -1.27m
+    const fy = -REAR_TO_CENTER + CAR.wheelbase; // +1.2175m
+    const ry = -REAR_TO_CENTER; // -1.2805m
     return {
       fl: localToWorld(-ht, fy, cx, cy, h),
       fr: localToWorld(ht, fy, cx, cy, h),
@@ -1317,7 +1370,13 @@
         }
       }
 
-      // On overtake legs, yield cleanly in left lane if an oncoming vehicle is in or about to enter the overtaking corridor
+      // On overtake legs, slow slightly for controlled pass and yield cleanly in left lane if oncoming traffic approaches
+      if (curLeg && curLeg.type === 'overtake') {
+        const locOv = worldToLegLocal(state.x, state.y, curLeg);
+        if (locOv.ly >= (curLeg.bendStart || 8.0) - 3.0 && locOv.ly <= (curLeg.truckY || 16) + 12.0) {
+          speed = Math.min(speed, 2.0);
+        }
+      }
       if (curLeg && curLeg.type === 'overtake' && c.trafficLevel !== 'off') {
         const loc = worldToLegLocal(state.x, state.y, curLeg);
         const npc = route.npcState[curLeg.idx];
@@ -1352,10 +1411,10 @@
     } else if (state.mode === 'lab') {
       if (t < 1.8) {
         speed = 0; targetSteer = -180;
-        state.tutorMessage = 'TUTOR [1/4]: Turning 180° Left (0.5 turn) — front tires angle ~10.7°, rear inner arc is tighter.';
+        state.tutorMessage = 'TUTOR [1/4]: Turning 180° Left (0.5 turn) — front tires angle ~10.9°, rear inner arc is tighter.';
       } else if (t < 3.8) {
         speed = 0; targetSteer = -540;
-        state.tutorMessage = 'TUTOR [2/4]: Full Lock Left (-540° = 1.5 turns). Swift turning radius = 4.8m.';
+        state.tutorMessage = 'TUTOR [2/4]: Full Lock Left (-540° = 1.5 turns). Nexon.ev turning radius = 5.3m.';
       } else if (t < 10.5) {
         targetSteer = -540;
         state.tutorMessage = 'TUTOR [3/4]: Moving at Full Lock — watch amber trail (rear-left) cut inside cyan front tire!';
@@ -1397,15 +1456,15 @@
       const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
       const degTurned = state.heading * 180 / Math.PI;
       speed = 1.5;
-      if (ry < 7.0 && degTurned <= 1.0) {
+      if (ry < 6.4 && degTurned <= 1.0) {
         targetSteer = 0;
         state.tutorMessage = 'TUTOR (RIGHT TURN) [1/3]: Pull deep past intersection midpoint before turning right!';
       } else if (rx < 10.5) {
-        if (degTurned < 64) {
-          targetSteer = 440;
-          state.tutorMessage = 'TUTOR (RIGHT TURN) [2/3]: Smoothly turning Right (+440°) into the far-left Eastbound lane!';
+        if (degTurned < 62) {
+          targetSteer = 530;
+          state.tutorMessage = 'TUTOR (RIGHT TURN) [2/3]: Smoothly turning Right (+530°) into the far-left Eastbound lane!';
         } else if (degTurned < 89.8) {
-          targetSteer = 440 * (1 - smoothStep(64, 89.8, degTurned));
+          targetSteer = 530 * (1 - smoothStep(62, 89.8, degTurned));
           state.tutorMessage = 'TUTOR (RIGHT TURN) [3/3]: Early smooth unwind back to 0° into Eastbound left lane!';
         } else {
           targetSteer = 0;
@@ -1432,7 +1491,7 @@
       if (speed > 0) targetSteer = purePursuitSteer(tx, ry + 5.8, 1);
     } else if (state.mode === 'rightjudge') {
       const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
-      const tx = blendX(-0.60, 0.45, 18.5, 26.5, ry + 1.5);
+      const tx = blendX(-0.60, 0.50, 19.2, 24.5, ry + 2.2);
       if (ry < 9.5) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [1/3]: Watch Green Dot (right tire) stay clear of Right Tempo.';
       else if (ry < 19.5) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [2/3]: Passing Right SUV — Green Dot stays clear on the left!';
       else if (ry < 31.0) state.tutorMessage = 'TUTOR (RIGHT JUDGMENT) [3/3]: Shifting right smoothly to pass Left Cart safely!';
@@ -1505,35 +1564,35 @@
       } else if (state.heading < 2.55) {
         speed = 1.5;
         targetSteer = 540;
-        state.tutorMessage = 'TUTOR (U-TURN) [2/3]: Full Lock Right (+540°) — Swift swings around cleanly.';
+        state.tutorMessage = 'TUTOR (U-TURN) [2/3]: Full Lock Right (+540°) — Nexon.ev swings around cleanly.';
       } else if (t < 15.5) {
         speed = 1.5;
         targetSteer = 0;
         state.tutorMessage = state.heading < 3.05
-          ? 'TUTOR (U-TURN) [3/3]: Early smooth unwind back to 0° as Swift completes 180°!'
+          ? 'TUTOR (U-TURN) [3/3]: Early smooth unwind back to 0° as Nexon.ev completes 180°!'
           : 'TUTOR (U-TURN): U-Turn complete without hitting curb! Restarting...';
       } else {
         resetScenario(true); return { speed: 0, dir: 0 };
       }
     } else if (state.mode === 'reversebay') {
       const ry = state.y - Math.cos(state.heading) * REAR_TO_CENTER;
-      if (t < 2.5) {
+      if (t < 2.75) {
         state.gear = 'D'; updateGearUI();
-        dir = 1; speed = 1.4; targetSteer = 500;
+        dir = 1; speed = 1.45; targetSteer = 500;
         state.tutorMessage = 'TUTOR (REVERSE BAY) [1/3]: Pulling slightly forward-right to angle rear toward the 2.6m bay...';
-      } else if (t < 3.2) {
+      } else if (t < 3.45) {
         state.gear = 'R'; updateGearUI();
         dir = 0; speed = 0;
-        targetSteer = purePursuitSteer(-2.6, ry - 5.2, -1);
+        targetSteer = purePursuitSteer(-2.6, ry - 5.4, -1);
         state.tutorMessage = 'TUTOR (REVERSE BAY) [2/3]: Shifting to R (Rev) — Rear View active!';
       } else if (ry > -5.55) {
         state.gear = 'R'; updateGearUI();
-        dir = -1; speed = 1.3;
-        targetSteer = purePursuitSteer(-2.6, ry - 5.2, -1);
+        dir = -1; speed = 1.25;
+        targetSteer = purePursuitSteer(-2.6, ry - 5.4, -1);
         state.tutorMessage = 'TUTOR (REVERSE BAY) [2/3]: Reversing smoothly into bay (-2.6m) with long lookahead!';
       } else if (t < 12.5) {
         speed = 0; targetSteer = 0;
-        state.tutorMessage = 'TUTOR (REVERSE BAY) [3/3]: Parked cleanly inside the bay with ~43cm side clearance! Restarting...';
+        state.tutorMessage = 'TUTOR (REVERSE BAY) [3/3]: Parked cleanly inside the bay with ~40cm side clearance! Restarting...';
       } else {
         resetScenario(true); return { speed: 0, dir: 0 };
       }
@@ -1564,7 +1623,7 @@
         if (state.ka41Phase === 0) {
           state.gear = 'D'; updateGearUI();
           speed = 1.5; dir = 1;
-          targetSteer = purePursuitSteer(-3.2, ry + 5.0, 1);
+          targetSteer = purePursuitSteer(-3.4, ry + 5.0, 1);
           state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [1/3]: Driving forward up Left arm into Top-Left sensor box...';
           if (state.y >= 9.0) { state.ka41Phase = 1; state.ka41Wait = 0.5; }
         } else if (state.ka41Phase === 1) {
@@ -1575,9 +1634,9 @@
         } else if (state.ka41Phase === 2) {
           state.gear = 'R'; updateGearUI();
           speed = 0.9; dir = -1;
-          if (state.y > 6.4 && state.x < -2.6) targetSteer = 0;
-          else if (state.x < -1.8 && state.heading > -1.0) targetSteer = 480;
-          else targetSteer = purePursuitSteer(3.6, ry - 4.2, -1);
+          if (state.y > 6.8 && state.x < -2.6) targetSteer = 0;
+          else if (state.x < -1.8 && state.heading > -0.95) targetSteer = 540;
+          else targetSteer = purePursuitSteer(3.5, ry - 4.2, -1);
           state.tutorMessage = 'TUTOR (KA-41 H-TRACK) [2/3]: Reversing smoothly across crossbar into Bottom-Right arm...';
           if (state.x > 2.4 && state.y <= -3.8) { state.ka41Phase = 3; state.ka41Wait = 0.5; }
         } else if (state.ka41Phase === 3) {
@@ -1674,6 +1733,10 @@
 
   function stepPhysics(dt) {
     if (state.joltTimer > 0) state.joltTimer = Math.max(0, state.joltTimer - dt);
+    if (state.safetyWarningTimer > 0) {
+      state.safetyWarningTimer = Math.max(0, state.safetyWarningTimer - dt);
+      if (state.safetyWarningTimer === 0) state.safetyWarning = '';
+    }
     if (state.mode === 'commute') {
       const route = state.commute.route;
       if (route) {
@@ -1785,16 +1848,27 @@
       }
       const dirCmd = (state.moving && state.speedKmh > 0) ? (state.gear === 'D' ? 1 : -1) : 0;
       targetSpeed = (state.speedKmh / 3.6) * dirCmd;
-      if (state.mode === 'ka41' && state.ka41Stage === 'grad' && state.y > 3.0 && state.y < 16.5 && state.moving && state.speedKmh === 0 && state.gear === 'D') {
-        targetSpeed = -0.6; // Gentle uphill rollback if moving with 0 km/h throttle
+      if (!state.autoHold && state.mode === 'ka41' && state.ka41Stage === 'grad' && state.y > 3.0 && state.y < 16.5 && state.moving && state.speedKmh === 0 && state.gear === 'D') {
+        targetSpeed = -0.6; // Gentle uphill rollback if Auto Hold is OFF and moving with 0 km/h throttle
       }
     }
 
-    // Smooth speed inertia (accel = 2.5 m/s^2, brake = 4.5 m/s^2)
+    // Smooth speed inertia (Tutor uses fixed 2.5 / 4.5 m/s^2; Driver uses EV driveMode & regenLevel)
     const speedDiff = targetSpeed - state.actualSpeed;
     const isBraking = Math.abs(targetSpeed) < Math.abs(state.actualSpeed) ||
       (targetSpeed !== 0 && state.actualSpeed !== 0 && Math.sign(targetSpeed) !== Math.sign(state.actualSpeed));
-    const accelRate = isBraking ? 4.5 : 2.5;
+    let accelRate = isBraking ? 4.5 : 2.5;
+    if (state.role === 'driver') {
+      const driveAccelMap = { eco: 1.6, city: 2.5, sport: 3.8 };
+      const regenDecelMap = [1.2, 2.2, 3.4, 4.6];
+      if (!state.moving) {
+        accelRate = 6.5; // Foot brake / TAP STOP: blended hydraulic + regen braking regardless of Regen level
+      } else if (isBraking) {
+        accelRate = regenDecelMap[state.regenLevel] !== undefined ? regenDecelMap[state.regenLevel] : 3.4;
+      } else {
+        accelRate = driveAccelMap[state.driveMode] !== undefined ? driveAccelMap[state.driveMode] : 2.5;
+      }
+    }
     if (Math.abs(speedDiff) <= accelRate * dt) state.actualSpeed = targetSpeed;
     else state.actualSpeed += Math.sign(speedDiff) * accelRate * dt;
 
@@ -1934,7 +2008,8 @@
     let opp = false;
     if (leg && leg.twoLane && !curWp.isOppAllowed && !curWp.isCorner) {
       const loc = worldToLegLocal(state.x, state.y, leg);
-      if (loc.ly >= 0 && loc.ly <= leg.approach && loc.lx > 0.40) {
+      const maxLy = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : leg.length;
+      if (loc.ly >= 0 && loc.ly <= maxLy && loc.lx > 0.40) {
         opp = true;
       }
     }
@@ -2114,7 +2189,7 @@
     const rTxt = (state.rightClearance === undefined || state.rightClearance === Infinity) ? '--' : Math.round(state.rightClearance * 100) + 'cm';
     metricsText.textContent = `L: ${lTxt} | R: ${rTxt}`;
 
-    if (state.collision) {
+    if (state.collision && !(state.mode === 'ka41' && state.adttStatus === 'FAIL')) {
       coachBar.className = 'coach alert';
       coachText.textContent = state.collision + ' Blocked! Switch to R (Rev) or steer away / Reset to see why.';
       return;
@@ -2123,6 +2198,12 @@
     if (state.role === 'tutor') {
       coachBar.className = 'coach tutor-banner';
       coachText.textContent = state.tutorMessage || 'TUTOR MODE: Watching automated demo...';
+      return;
+    }
+
+    if (state.safetyWarningTimer > 0 && state.safetyWarning) {
+      coachBar.className = 'coach alert';
+      coachText.textContent = state.safetyWarning;
       return;
     }
 
@@ -2144,15 +2225,21 @@
       }
     } else if (state.mode === 'lab') {
       const turns = Math.abs(state.steerDeg / 360).toFixed(2);
-      const radius = Math.abs(state.steerDeg) < 5 ? '∞' : (CAR.wheelbase / Math.tan(Math.abs(steerDegToTireRad(state.steerDeg)))).toFixed(1) + 'm';
+      let radius = '∞';
+      if (Math.abs(state.steerDeg) >= 5) {
+        const tireRad = Math.abs(steerDegToTireRad(state.steerDeg));
+        const rRear = CAR.wheelbase / Math.tan(tireRad);
+        const rKerb = Math.hypot(rRear + CAR.track / 2, CAR.wheelbase);
+        radius = rKerb.toFixed(1) + 'm';
+      }
       coachText.textContent = `Steer ${turns} turns → Turn radius ≈ ${radius}. Keep Left (Indian RHD). Watch amber rear-inside cut-in!`;
     } else if (state.mode === 'leftturn') {
-      if (state.y < 6.05 && state.heading > -0.2) {
+      if (state.y < 6.45 && state.heading > -0.2) {
         state.recommendedSteer = 0;
         coachText.textContent = 'LEFT TURN: Stay left until Left Mirror nears green line (Y=8m).';
       } else if (state.heading > -1.25) {
-        state.recommendedSteer = -520;
-        coachText.textContent = 'LEFT TURN: Turn ~1.4 turns Left (-520° — see green target on gauge)!';
+        state.recommendedSteer = -540;
+        coachText.textContent = 'LEFT TURN: Turn Full Lock Left (-540° — see green target on gauge)!';
       } else {
         state.recommendedSteer = 0;
         coachBar.className = 'coach success';
@@ -2185,7 +2272,14 @@
     } else if (state.mode === 'reversebay') {
       coachText.textContent = 'REVERSE BAY: Steer Left to swing rear into the 2.6m left bay (-2.6m), then straighten to 0°! Watch Rear View & ORVMs.';
     } else if (state.mode === 'ka41') {
-      if (state.adttStatus === 'PASS') {
+      if (state.adttStatus === 'FAIL') {
+        coachBar.className = 'coach alert';
+        if (state.ka41Stage === 'grad' && state.adttMessage && state.adttMessage.includes('Rolled back')) {
+          coachText.textContent = 'ADTT FAIL: Rolled back > 30cm! Keep Auto Hold ON or tap STOP firmly.';
+        } else {
+          coachText.textContent = (state.adttMessage || 'ADTT FAIL!') + ' Tap Reset to retry.';
+        }
+      } else if (state.adttStatus === 'PASS') {
         coachBar.className = 'coach success';
         coachText.textContent = state.adttMessage || 'ADTT PASS! Stage completed cleanly.';
       } else if (state.ka41Stage === 'eight') {
@@ -2199,15 +2293,17 @@
         ];
         coachText.textContent = msgs[Math.min(2, state.adttHPhase)];
       } else if (state.ka41Stage === 'srev') {
-        coachText.textContent = 'KA-41 S-REVERSE: Keep R (Rev) selected and back smoothly through the 3.6m winding S-corridor to Y <= -22m.';
+        coachText.textContent = 'KA-41 S-REVERSE: Keep R (Rev) selected and back smoothly through the 3.7m winding S-corridor to Y <= -22m.';
       } else if (state.ka41Stage === 'grad') {
         if (state.gradHoldComplete) {
           coachBar.className = 'coach success';
-          coachText.textContent = 'HOLD COMPLETE! Tap START MOVE cleanly to pull away uphill past Y=17.5m (do not roll back > 30cm)!';
+          coachText.textContent = state.autoHold
+            ? 'HOLD COMPLETE! Auto Hold / Hill Hold prevents rollback — tap START MOVE cleanly to pull away uphill past Y=17.5m (turn Auto Hold OFF to test rollback)!'
+            : 'HOLD COMPLETE! Auto Hold is OFF — tap START MOVE cleanly to pull away uphill past Y=17.5m without rolling back > 30cm!';
         } else if (state.y >= 8.0 && state.y <= 12.5) {
           coachText.textContent = `KA-41 GRADIENT: Inside Stop Sensor Box! Tap STOP & hold brake (${state.gradHoldTime.toFixed(1)}s / 2.0s)...`;
         } else {
-          coachText.textContent = 'KA-41 GRADIENT (8° UPHILL): Drive into yellow Stop Box (Y=8..12.5m), STOP for 2.0s, then pull away uphill!';
+          coachText.textContent = 'KA-41 GRADIENT (8° UPHILL): Drive into yellow Stop Box (Y=8..12.5m), STOP for 2.0s, then pull away! Auto Hold / Hill Hold prevents rollback (turn Auto Hold OFF to test rollback).';
         }
       }
     }
@@ -2336,7 +2432,7 @@
         }
       }
     } else if (state.mode === 'lab') {
-      // Practice road strip + Swift 4.8m turning circle reference
+      // Practice road strip + Nexon.ev 5.3m turning circle reference
       ctx.fillStyle = '#1e293b';
       const rtl = toScr(-3.6, 22), rbr = toScr(3.6, -8);
       ctx.fillRect(rtl.x, rtl.y, rbr.x - rtl.x, rbr.y - rtl.y);
@@ -2344,11 +2440,17 @@
       const c1 = toScr(0, -8), c2 = toScr(0, 22);
       ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
       ctx.setLineDash([]);
-      const o = toScr(0, 0);
+      const o = toScr(-5.59, -REAR_TO_CENTER);
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
       ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.arc(o.x, o.y, 4.8 * ppm, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(o.x, o.y, 5.3 * ppm, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
+      const oLbl = toScr(-5.59, -REAR_TO_CENTER + 5.45);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('5.3m turn ref', oLbl.x, oLbl.y);
+      ctx.textAlign = 'left';
     } else if (state.mode === 'leftturn' || state.mode === 'rightturn') {
       // Asphalt
       ctx.fillStyle = '#1e293b';
@@ -2432,7 +2534,7 @@
       ctx.setLineDash([]);
     } else if (state.mode === 'uturn') {
       ctx.fillStyle = '#1e293b';
-      const tl = toScr(-4.0, 35), br = toScr(7.5, -15);
+      const tl = toScr(-4.2, 35), br = toScr(8.0, -15);
       ctx.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
     } else if (state.mode === 'reversebay') {
       ctx.fillStyle = '#1e293b';
@@ -2575,7 +2677,7 @@
       drawProjectedArcs(ctx, toScr, ppm);
     }
 
-    // Draw Swift Body
+    // Draw Nexon.ev Body
     const cScr = toScr(state.x, state.y);
     ctx.save();
     ctx.translate(cScr.x, cScr.y);
@@ -2593,10 +2695,11 @@
     roundRect(ctx, -cw * 0.4, -cl * 0.16, cw * 0.8, cl * 0.22, 4); ctx.fill(); // front windshield
     roundRect(ctx, -cw * 0.38, cl * 0.24, cw * 0.76, cl * 0.16, 3); ctx.fill(); // rear glass
 
-    // ORVMs (Side mirrors)
+    // ORVMs (Side mirrors: ~16cm overhang per side)
+    const mw = Math.max(3, 0.16 * ppm), ml = Math.max(6, 0.24 * ppm);
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(-cw / 2 - 4, -cl * 0.12, 4, 8);
-    ctx.fillRect(cw / 2, -cl * 0.12, 4, 8);
+    ctx.fillRect(-cw / 2 - mw, -cl * 0.12, mw, ml);
+    ctx.fillRect(cw / 2, -cl * 0.12, mw, ml);
 
     // Driver head indicator on RIGHT side (RHD)
     ctx.fillStyle = '#38bdf8';
@@ -2659,9 +2762,10 @@
       const rx = sx - Math.sin(sh) * REAR_TO_CENTER;
       const ry = sy - Math.cos(sh) * REAR_TO_CENTER;
       const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+      const midH = sh + dH * 0.5;
+      const nRx = rx + simSpeed * Math.sin(midH) * stepDt;
+      const nRy = ry + simSpeed * Math.cos(midH) * stepDt;
       sh += dH;
-      const nRx = rx + simSpeed * Math.sin(sh) * stepDt;
-      const nRy = ry + simSpeed * Math.cos(sh) * stepDt;
       sx = nRx + Math.sin(sh) * REAR_TO_CENTER;
       sy = nRy + Math.cos(sh) * REAR_TO_CENTER;
     }
@@ -2734,7 +2838,7 @@
     const eyeWorld = isRev
       ? localToWorld(0, -1.15, state.x, state.y, state.heading)
       : localToWorld(CAR.driverOffsetX, -0.1, state.x, state.y, state.heading);
-    const eyeH = isRev ? 1.15 : 1.18;
+    const eyeH = isRev ? 1.25 : 1.30;
     const focal = w * 0.78;
     const ch = Math.cos(camHeading), sh = Math.sin(camHeading);
 
@@ -2893,8 +2997,8 @@
       drawWorldLine3D(3.6, -10, 3.6, 65, '#cbd5e1', 3);
       for (let y = -8; y < 63; y += 3) drawWorldLine3D(0, y, 0, y + 1.5, '#facc15', 2);
     } else if (state.mode === 'uturn') {
-      drawWorldLine3D(-4.0, -15, -4.0, 35, '#cbd5e1', 3);
-      drawWorldLine3D(7.5, -15, 7.5, 35, '#cbd5e1', 3);
+      drawWorldLine3D(-4.2, -15, -4.2, 35, '#cbd5e1', 3);
+      drawWorldLine3D(8.0, -15, 8.0, 35, '#cbd5e1', 3);
     } else if (state.mode === 'reversebay') {
       drawWorldLine3D(-4.2, -15, -4.2, 20, '#cbd5e1', 3);
       drawWorldLine3D(4.0, -15, 4.0, 20, '#cbd5e1', 3);
@@ -3082,9 +3186,10 @@
         const rx = sx - Math.sin(shSim) * REAR_TO_CENTER;
         const ry = sy - Math.cos(shSim) * REAR_TO_CENTER;
         const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+        const midH = shSim + dH * 0.5;
+        const nRx = rx + simSpeed * Math.sin(midH) * stepDt;
+        const nRy = ry + simSpeed * Math.cos(midH) * stepDt;
         shSim += dH;
-        const nRx = rx + simSpeed * Math.sin(shSim) * stepDt;
-        const nRy = ry + simSpeed * Math.cos(shSim) * stepDt;
         sx = nRx + Math.sin(shSim) * REAR_TO_CENTER;
         sy = nRy + Math.cos(shSim) * REAR_TO_CENTER;
       }
@@ -3106,9 +3211,10 @@
         const rx = sx - Math.sin(shSim) * REAR_TO_CENTER;
         const ry = sy - Math.cos(shSim) * REAR_TO_CENTER;
         const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+        const midH = shSim + dH * 0.5;
+        const nRx = rx + simSpeed * Math.sin(midH) * stepDt;
+        const nRy = ry + simSpeed * Math.cos(midH) * stepDt;
         shSim += dH;
-        const nRx = rx + simSpeed * Math.sin(shSim) * stepDt;
-        const nRy = ry + simSpeed * Math.cos(shSim) * stepDt;
         sx = nRx + Math.sin(shSim) * REAR_TO_CENTER;
         sy = nRy + Math.cos(shSim) * REAR_TO_CENTER;
       }
@@ -3116,7 +3222,7 @@
     }
 
     if (!isRev) {
-      // Swift Hood & Dashboard Overlay
+      // Nexon.ev Hood & Dashboard Overlay
       const hoodTopY = h * 0.72;
       ctx.fillStyle = '#cbd5e1';
       ctx.beginPath();
@@ -3180,7 +3286,8 @@
       roundRect(ctx, ox, oy, ow, oh, 6); ctx.fill(); ctx.stroke();
 
       const hasClr = clr !== undefined && clr !== Infinity;
-      const barColor = !hasClr || clr > 0.60 ? '#22c55e' : (clr >= 0.25 ? '#f59e0b' : '#ef4444');
+      const mirrorCm = hasClr ? Math.round((clr - 0.16) * 100) : null;
+      const barColor = !hasClr ? '#22c55e' : (mirrorCm < 15 ? '#ef4444' : (mirrorCm < 35 ? '#f59e0b' : '#22c55e'));
       const pad = 4;
       const barH = Math.max(5, oh * 0.26);
       const maxBarW = Math.max(4, ow - pad * 2);
@@ -3192,9 +3299,9 @@
       ctx.fillRect(ox + pad, oy + oh - pad - barH, maxBarW * fillRatio, barH);
 
       ctx.fillStyle = barColor;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = ow < 48 ? 'bold 9px sans-serif' : 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      const txt = hasClr ? `${Math.round(clr * 100)}cm` : `${sideTag}: CLR`;
+      const txt = hasClr ? `M:${mirrorCm}cm` : `${sideTag}: CLR`;
       ctx.fillText(txt, ox + ow / 2, oy + oh * 0.45);
       ctx.textAlign = 'left';
     }
@@ -3204,21 +3311,19 @@
   }
 
   // === STEERING WHEEL TOUCH / MOUSE DRAG ===
-  const wheelDrag = { active: false, viaTouch: false, lastAngle: 0 };
+  const wheelDrag = { active: false, viaTouch: false, touchId: null, lastAngle: 0 };
 
-  function getPointerAngle(e) {
+  function getPointerAngle(pt) {
     const rect = wheelStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const pt = (e.touches && e.touches.length) ? e.touches[0] : e;
     return Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
   }
 
-  function applyWheelDragMove(e) {
+  function applyWheelDragMove(pt) {
     const rect = wheelStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const pt = (e.touches && e.touches.length) ? e.touches[0] : e;
     if (Math.hypot(pt.clientX - cx, pt.clientY - cy) < 14) return;
     const ang = Math.atan2(pt.clientY - cy, pt.clientX - cx) * 180 / Math.PI;
     let delta = ang - wheelDrag.lastAngle;
@@ -3229,6 +3334,14 @@
     updateWheelUI();
   }
 
+  function findTouchById(touchList, id) {
+    if (!touchList || id === null) return null;
+    for (let i = 0; i < touchList.length; i++) {
+      if (touchList[i].identifier === id) return touchList[i];
+    }
+    return null;
+  }
+
   function onWheelStart(e) {
     if (e.pointerType === 'touch') return;
     if (state.role === 'tutor') return;
@@ -3236,6 +3349,7 @@
     try { wheelStage.setPointerCapture(e.pointerId); } catch (_) {}
     wheelDrag.active = true;
     wheelDrag.viaTouch = false;
+    wheelDrag.touchId = null;
     wheelDrag.lastAngle = getPointerAngle(e);
   }
   function onWheelMove(e) {
@@ -3253,20 +3367,29 @@
   function onWheelTouchStart(e) {
     if (state.role === 'tutor') return;
     e.preventDefault();
+    if (wheelDrag.active) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
     wheelDrag.active = true;
     wheelDrag.viaTouch = true;
-    wheelDrag.lastAngle = getPointerAngle(e);
+    wheelDrag.touchId = t.identifier;
+    wheelDrag.lastAngle = getPointerAngle(t);
   }
   function onWheelTouchMove(e) {
     if (!wheelDrag.active || !wheelDrag.viaTouch) return;
+    const t = findTouchById(e.touches, wheelDrag.touchId);
+    if (!t) return;
     e.preventDefault();
     e.stopPropagation();
-    applyWheelDragMove(e);
+    applyWheelDragMove(t);
   }
-  function onWheelTouchEnd() {
+  function onWheelTouchEnd(e) {
     if (!wheelDrag.viaTouch) return;
+    const t = findTouchById(e && e.changedTouches, wheelDrag.touchId);
+    if (!t) return;
     wheelDrag.active = false;
     wheelDrag.viaTouch = false;
+    wheelDrag.touchId = null;
   }
 
   wheelStage.addEventListener('pointerdown', onWheelStart);
@@ -3280,6 +3403,19 @@
   wheelStage.addEventListener('touchend', onWheelTouchEnd, { passive: false });
   wheelStage.addEventListener('touchcancel', onWheelTouchEnd, { passive: false });
 
+  function handleCenterTap(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    state.steerDeg = 0;
+    state.targetSteerDeg = 0;
+    if (typeof tiltCtrl !== 'undefined') { tiltCtrl.zero = null; tiltCtrl.filtered = 0; }
+    updateWheelUI();
+  }
+  if (centerLink) {
+    centerLink.addEventListener('click', handleCenterTap);
+    centerLink.addEventListener('touchend', handleCenterTap, { passive: false });
+  }
+
   function updateWheelUI() {
     wheelSvg.style.transform = `rotate(${state.steerDeg}deg)`;
     const absDeg = Math.abs(Math.round(state.steerDeg));
@@ -3288,7 +3424,9 @@
     const lockTag = absDeg >= 538 ? ' [FULL LOCK 1.5]' : '';
     steerReadout.textContent = `${absDeg}° ${dir} (${turns} / 1.50 turn)${lockTag}`;
     const tireDeg = (Math.abs(steerDegToTireRad(state.steerDeg)) * 180 / Math.PI).toFixed(1);
-    wheelAngleSub.innerHTML = `Front Tires: ${tireDeg}° ${dir === 'Center' ? '' : dir[0]} &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;">Tap to Center</a>`;
+    if (tireAngleText) {
+      tireAngleText.textContent = `Front Tires: ${tireDeg}°${dir === 'Center' ? '' : ' ' + dir[0]}`;
+    }
 
     // Update linear rotation gauge (-540 to +540)
     const pct = (state.steerDeg / CAR.maxSteerWheelDeg) * 50; // -50 to +50
@@ -3305,13 +3443,6 @@
     } else {
       steerMeterTarget.style.display = 'none';
     }
-
-    document.getElementById('centerLink').onclick = (e) => {
-      e.preventDefault();
-      state.steerDeg = 0;
-      if (typeof tiltCtrl !== 'undefined') { tiltCtrl.zero = null; tiltCtrl.filtered = 0; }
-      updateWheelUI();
-    };
   }
 
   function updateGearUI() {
@@ -3322,9 +3453,7 @@
 
   function changeSpeed(deltaKmh) {
     state.speedKmh = Math.max(0, Math.min(30, state.speedKmh + deltaKmh));
-    if (state.speedKmh === 0) {
-      state.moving = false;
-    } else if (deltaKmh > 0 && !state.moving) {
+    if (deltaKmh > 0 && !state.moving && state.speedKmh > 0) {
       state.moving = true;
     }
     updateGearUI();
@@ -3386,7 +3515,8 @@
 
   // === IPAD / ANDROID GYROSCOPE & ACCELEROMETER TILT STEERING ===
   const btnTilt = document.getElementById('btnTilt');
-  const tiltCtrl = { enabled: false, zero: null, filtered: 0, listenerAttached: false, gotEvent: false, hasOrientation: false };
+  const tiltCtrl = { enabled: false, zero: null, filtered: 0, listenerAttached: false, gotEvent: false, hasOrientation: false, lastRawOrient: null };
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function getScreenAngle() {
     if (screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
@@ -3404,7 +3534,7 @@
     if (rel < -180) rel += 360;
     if (Math.abs(rel) < 3) rel = 0;
     else rel -= Math.sign(rel) * 3;
-    // Map +/-55 deg device tilt -> +/-540 deg (1.5 turns Swift steering wheel)
+    // Map +/-55 deg device tilt -> +/-540 deg (1.5 turns Nexon.ev steering wheel)
     const targetSteer = Math.max(-CAR.maxSteerWheelDeg, Math.min(CAR.maxSteerWheelDeg, (rel / 55) * CAR.maxSteerWheelDeg));
     tiltCtrl.filtered += (targetSteer - tiltCtrl.filtered) * 0.30;
     btnTilt.textContent = `Tilt: ${Math.round(rel)}°`;
@@ -3425,15 +3555,22 @@
     if (ang === 90) raw = b;
     else if (ang === 270) raw = b !== null ? -b : null;
     else if (ang === 180) raw = g !== null ? -g : null;
+    if (raw !== null && !Number.isNaN(raw)) {
+      if (tiltCtrl.lastRawOrient !== null && Math.abs(raw - tiltCtrl.lastRawOrient) > 120) {
+        return;
+      }
+      tiltCtrl.lastRawOrient = raw;
+    }
     applyTiltReading(raw);
   }
 
-  // Fallback for Android devices where deviceorientation is null/unsupported: use accelerometer gravity vector!
+  // Fallback for Android / iOS devices where deviceorientation is null/unsupported: use accelerometer gravity vector!
   function onDeviceMotion(e) {
     if (!tiltCtrl.enabled || tiltCtrl.hasOrientation) return;
     const acc = e.accelerationIncludingGravity;
     if (!acc || (typeof acc.x !== 'number' && typeof acc.y !== 'number')) return;
-    const ax = acc.x || 0, ay = acc.y || 0;
+    const sign = isIOS ? -1 : 1;
+    const ax = (acc.x || 0) * sign, ay = (acc.y || 0) * sign;
     const ang = ((getScreenAngle() % 360) + 360) % 360;
     let raw = 0;
     if (ang === 90) raw = Math.atan2(ay, ax) * 180 / Math.PI;
@@ -3448,6 +3585,7 @@
       tiltCtrl.enabled = false;
       tiltCtrl.zero = null;
       tiltCtrl.hasOrientation = false;
+      tiltCtrl.lastRawOrient = null;
       btnTilt.classList.remove('active');
       btnTilt.textContent = 'Tilt Steer';
       return;
@@ -3458,16 +3596,18 @@
       return;
     }
     try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res !== 'granted') {
+      const permPromises = [];
+      const hasOrientPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+      const hasMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+      if (hasOrientPerm) permPromises.push(DeviceOrientationEvent.requestPermission());
+      if (hasMotionPerm) permPromises.push(DeviceMotionEvent.requestPermission().catch(() => null));
+      if (permPromises.length > 0) {
+        const results = await Promise.all(permPromises);
+        if (hasOrientPerm && results[0] !== 'granted') {
           btnTilt.textContent = 'Tilt Denied';
           setTimeout(() => { btnTilt.textContent = 'Tilt Steer'; }, 1800);
           return;
         }
-      }
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        try { await DeviceMotionEvent.requestPermission(); } catch (_) {}
       }
       if (!tiltCtrl.listenerAttached) {
         window.addEventListener('deviceorientation', onDeviceOrientation);
@@ -3477,6 +3617,7 @@
       tiltCtrl.enabled = true;
       tiltCtrl.zero = null;
       tiltCtrl.hasOrientation = false;
+      tiltCtrl.lastRawOrient = null;
       tiltCtrl.filtered = state.steerDeg;
       tiltCtrl.gotEvent = false;
       btnTilt.classList.add('active');
@@ -3495,10 +3636,61 @@
     }
   }
   btnTilt.onclick = toggleTiltSteer;
-  window.addEventListener('orientationchange', () => { tiltCtrl.zero = null; });
+  window.addEventListener('orientationchange', () => { tiltCtrl.zero = null; tiltCtrl.lastRawOrient = null; });
 
-  document.getElementById('btnGearD').onclick = () => { state.gear = 'D'; updateGearUI(); };
-  document.getElementById('btnGearR').onclick = () => { state.gear = 'R'; updateGearUI(); };
+  function updateEvUI() {
+    if (btnDriveMode) {
+      const modeLabels = { eco: 'Mode: Eco', city: 'Mode: City', sport: 'Mode: Sport' };
+      btnDriveMode.textContent = modeLabels[state.driveMode] || 'Mode: City';
+      btnDriveMode.classList.toggle('good', state.driveMode === 'eco');
+      btnDriveMode.classList.toggle('active', state.driveMode === 'city');
+      btnDriveMode.classList.toggle('warn', state.driveMode === 'sport');
+    }
+    if (btnRegen) {
+      btnRegen.textContent = `Regen: L${state.regenLevel}`;
+      btnRegen.classList.toggle('active', state.regenLevel > 0);
+    }
+    if (btnAutoHold) {
+      btnAutoHold.textContent = `Auto Hold: ${state.autoHold ? 'ON' : 'OFF'}`;
+      btnAutoHold.classList.toggle('good', state.autoHold);
+    }
+  }
+
+  function trySetGear(targetGear) {
+    if (state.role === 'tutor') return;
+    if (state.gear !== targetGear && Math.abs(state.actualSpeed) > 0.15) {
+      state.safetyWarning = 'SAFETY: Stop completely before shifting between D and R!';
+      state.safetyWarningTimer = 2.5;
+      updateCoach();
+      return;
+    }
+    state.gear = targetGear;
+    state.safetyWarningTimer = 0;
+    state.safetyWarning = '';
+    updateGearUI();
+  }
+  document.getElementById('btnGearD').onclick = () => trySetGear('D');
+  document.getElementById('btnGearR').onclick = () => trySetGear('R');
+  if (btnDriveMode) {
+    btnDriveMode.onclick = () => {
+      const order = ['eco', 'city', 'sport'];
+      state.driveMode = order[(order.indexOf(state.driveMode) + 1) % order.length];
+      updateEvUI();
+    };
+  }
+  if (btnRegen) {
+    btnRegen.onclick = () => {
+      state.regenLevel = (state.regenLevel + 1) % 4;
+      updateEvUI();
+    };
+  }
+  if (btnAutoHold) {
+    btnAutoHold.onclick = () => {
+      state.autoHold = !state.autoHold;
+      updateEvUI();
+    };
+  }
+  updateEvUI();
   document.getElementById('btnSpeedDown').onclick = () => changeSpeed(-2);
   document.getElementById('btnSpeedUp').onclick = () => changeSpeed(2);
   steerSpeedSlider.oninput = (e) => {
@@ -3545,14 +3737,44 @@
   });
   window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
+  // === VIEWPORT HEIGHT & CANVAS RESIZE ===
+  function resizeCanvases() {
+    const dpr = window.devicePixelRatio || 1;
+    [topCanvas, cockpitCanvas].forEach((cvs) => {
+      if (!cvs) return;
+      const w = cvs.clientWidth, h = cvs.clientHeight;
+      if (w >= 10 && h >= 10) {
+        const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
+        if (cvs.width !== bw || cvs.height !== bh) {
+          cvs.width = bw;
+          cvs.height = bh;
+        }
+      }
+    });
+  }
+  function setAppHeight() {
+    document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+    resizeCanvases();
+  }
+  setAppHeight();
+  window.addEventListener('resize', setAppHeight);
+  window.addEventListener('orientationchange', () => {
+    setAppHeight();
+    setTimeout(setAppHeight, 120);
+  });
+
   // === MAIN LOOP ===
   let lastT = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    stepPhysics(dt);
-    renderTopDown();
-    renderCockpit();
+    try {
+      stepPhysics(dt);
+      renderTopDown();
+      renderCockpit();
+    } catch (err) {
+      console.error('Loop error:', err);
+    }
     requestAnimationFrame(loop);
   }
 
