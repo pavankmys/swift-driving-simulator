@@ -3009,158 +3009,195 @@
   };
 
   function createRealTextures() {
-    // 1. High-Res Indian Asphalt Texture (fine aggregate + subtle oil sheen + tire tracks)
+    // 1. Weathered Matte Indian Tarmac Texture (multi-scale aggregate grit + subtle worn tire tracks)
     const aCvs = document.createElement('canvas'); aCvs.width = 512; aCvs.height = 512;
     const aCtx = aCvs.getContext('2d');
-    aCtx.fillStyle = '#252930'; aCtx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 14000; i++) {
-      const gx = (i * 197 + ((i >> 4) * 31)) % 512;
-      const gy = (i * 353 + ((i >> 5) * 47)) % 512;
-      const v = 26 + ((i * 29) % 36);
-      aCtx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-      aCtx.fillRect(gx, gy, (i % 3 === 0) ? 2 : 1, (i % 4 === 0) ? 2 : 1);
+    aCtx.fillStyle = '#202328'; aCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 22000; i++) {
+      const gx = (i * 197 + ((i >> 4) * 37)) % 512;
+      const gy = (i * 353 + ((i >> 5) * 53)) % 512;
+      const v = 22 + ((i * 31) % 34);
+      aCtx.fillStyle = `rgb(${v},${v + 1},${v + 2})`;
+      aCtx.fillRect(gx, gy, (i % 5 === 0) ? 2 : 1, (i % 7 === 0) ? 2 : 1);
     }
-    // Subtle wheel-track polishing
+    // Subtle organic tar seams & dark rubber wear tracks
+    aCtx.strokeStyle = 'rgba(10,11,14,0.38)'; aCtx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      aCtx.beginPath(); aCtx.moveTo(0, 90 + k * 165);
+      aCtx.lineTo(180, 98 + k * 165); aCtx.lineTo(360, 86 + k * 165); aCtx.lineTo(512, 94 + k * 165);
+      aCtx.stroke();
+    }
     const tg = aCtx.createLinearGradient(0, 0, 512, 0);
-    tg.addColorStop(0.0, 'rgba(0,0,0,0.0)');
-    tg.addColorStop(0.24, 'rgba(10,12,16,0.22)');
-    tg.addColorStop(0.50, 'rgba(255,255,255,0.03)');
-    tg.addColorStop(0.76, 'rgba(10,12,16,0.22)');
-    tg.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+    tg.addColorStop(0.0, 'rgba(110,102,88,0.16)'); // subtle roadside dust
+    tg.addColorStop(0.14, 'rgba(0,0,0,0.0)');
+    tg.addColorStop(0.28, 'rgba(8,9,12,0.22)');
+    tg.addColorStop(0.50, 'rgba(0,0,0,0.0)');
+    tg.addColorStop(0.72, 'rgba(8,9,12,0.22)');
+    tg.addColorStop(0.86, 'rgba(0,0,0,0.0)');
+    tg.addColorStop(1.0, 'rgba(110,102,88,0.16)');
     aCtx.fillStyle = tg; aCtx.fillRect(0, 0, 512, 512);
     const asphaltTex = new THREE.CanvasTexture(aCvs);
     asphaltTex.wrapS = THREE.RepeatWrapping; asphaltTex.wrapT = THREE.RepeatWrapping;
 
-    // 2. Classic Indian Black & White Painted Concrete Kerbstone Texture
+    // 2. Weathered Indian Concrete Kerbstone Texture (muted off-white & weathered charcoal)
     const cCvs = document.createElement('canvas'); cCvs.width = 256; cCvs.height = 64;
     const cCtx = cCvs.getContext('2d');
     for (let i = 0; i < 4; i++) {
-      cCtx.fillStyle = i % 2 === 0 ? '#e5e7eb' : '#1f2937';
+      cCtx.fillStyle = i % 2 === 0 ? '#b8bcc2' : '#353a42';
       cCtx.fillRect(i * 64, 0, 64, 64);
-      cCtx.fillStyle = 'rgba(0,0,0,0.25)';
-      cCtx.fillRect(i * 64, 0, 2, 64);
+      cCtx.fillStyle = 'rgba(0,0,0,0.32)';
+      cCtx.fillRect(i * 64, 0, 3, 64);
     }
-    for (let i = 0; i < 650; i++) {
-      cCtx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.08)';
+    for (let i = 0; i < 1200; i++) {
+      cCtx.fillStyle = i % 2 === 0 ? 'rgba(40,36,30,0.18)' : 'rgba(220,215,205,0.10)';
       cCtx.fillRect((i * 43) % 256, (i * 19) % 64, 2, 2);
     }
     const curbTex = new THREE.CanvasTexture(cCvs);
     curbTex.wrapS = THREE.RepeatWrapping; curbTex.wrapT = THREE.RepeatWrapping;
     curbTex.repeat.set(1, 5);
 
-    // 3. Roadside Verge / Earth / Grass / Gravel Texture
+    // 3. Natural Roadside Verge / Earth / Grass / Concrete Shoulder Texture
     const vCvs = document.createElement('canvas'); vCvs.width = 512; vCvs.height = 512;
     const vCtx = vCvs.getContext('2d');
-    vCtx.fillStyle = '#5a634b'; vCtx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 9000; i++) {
+    vCtx.fillStyle = '#5c5848'; vCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 12000; i++) {
       const gx = (i * 223) % 512, gy = (i * 409) % 512;
-      vCtx.fillStyle = i % 4 === 0 ? '#766b54' : (i % 4 === 1 ? '#455438' : (i % 4 === 2 ? '#8b7d62' : '#3a4630'));
+      vCtx.fillStyle = i % 4 === 0 ? '#6e6552' : (i % 4 === 1 ? '#4a573b' : (i % 4 === 2 ? '#7f755e' : '#3e4733'));
       vCtx.fillRect(gx, gy, 3, 3);
     }
     const vergeTex = new THREE.CanvasTexture(vCvs);
     vergeTex.wrapS = THREE.RepeatWrapping; vergeTex.wrapT = THREE.RepeatWrapping;
     vergeTex.repeat.set(95, 95);
 
-    // 4. High-Res 1024x512 Golden-Hour Sky Panorama (also drives PMREM reflections!)
+    // 4. Crisp 1024x512 Clear Late-Afternoon Sky Panorama (also drives PMREM reflections)
     const sCvs = document.createElement('canvas'); sCvs.width = 1024; sCvs.height = 512;
     const sCtx = sCvs.getContext('2d');
     const sg = sCtx.createLinearGradient(0, 0, 0, 512);
-    sg.addColorStop(0.0, '#0f3b8c');
-    sg.addColorStop(0.22, '#2563eb');
-    sg.addColorStop(0.42, '#7dd3fc');
-    sg.addColorStop(0.50, '#fef3c7');
-    sg.addColorStop(0.54, '#e2e8f0');
-    sg.addColorStop(0.64, '#64748b');
+    sg.addColorStop(0.0, '#0c3070');
+    sg.addColorStop(0.20, '#1d5bbf');
+    sg.addColorStop(0.40, '#60a5fa');
+    sg.addColorStop(0.49, '#dbeafe');
+    sg.addColorStop(0.53, '#fde68a');
+    sg.addColorStop(0.60, '#94a3b8');
     sg.addColorStop(1.0, '#334155');
     sCtx.fillStyle = sg; sCtx.fillRect(0, 0, 1024, 512);
-    // Layered cumulus clouds
-    for (let i = 0; i < 36; i++) {
-      const cx = (i * 89 + 40) % 1024;
-      const cy = 125 + (i % 6) * 18;
-      const rx = 44 + (i % 4) * 20;
-      const ry = 10 + (i % 3) * 5;
-      sCtx.fillStyle = 'rgba(255,255,255,0.42)';
+    // Soft wispy clouds
+    for (let i = 0; i < 28; i++) {
+      const cx = (i * 97 + 30) % 1024;
+      const cy = 115 + (i % 6) * 20;
+      const rx = 50 + (i % 4) * 24;
+      const ry = 8 + (i % 3) * 4;
+      sCtx.fillStyle = 'rgba(255,255,255,0.34)';
       sCtx.beginPath(); sCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); sCtx.fill();
-      sCtx.fillStyle = 'rgba(254,243,199,0.28)';
-      sCtx.beginPath(); sCtx.ellipse(cx + 12, cy + 4, rx * 0.7, ry * 0.6, 0, 0, Math.PI * 2); sCtx.fill();
+      sCtx.fillStyle = 'rgba(226,232,240,0.22)';
+      sCtx.beginPath(); sCtx.ellipse(cx + 14, cy + 4, rx * 0.65, ry * 0.55, 0, 0, Math.PI * 2); sCtx.fill();
     }
-    // Sun disc + warm atmospheric halo
-    const sunG = sCtx.createRadialGradient(740, 212, 8, 740, 212, 110);
-    sunG.addColorStop(0.0, 'rgba(255,255,245,1.0)');
-    sunG.addColorStop(0.18, 'rgba(254,240,138,0.85)');
-    sunG.addColorStop(0.45, 'rgba(253,186,116,0.30)');
+    const sunG = sCtx.createRadialGradient(720, 200, 6, 720, 200, 95);
+    sunG.addColorStop(0.0, 'rgba(255,254,242,1.0)');
+    sunG.addColorStop(0.22, 'rgba(254,240,138,0.72)');
+    sunG.addColorStop(0.55, 'rgba(253,186,116,0.22)');
     sunG.addColorStop(1.0, 'rgba(253,186,116,0.0)');
-    sCtx.fillStyle = sunG; sCtx.fillRect(620, 90, 240, 240);
+    sCtx.fillStyle = sunG; sCtx.fillRect(615, 95, 210, 210);
     const skyTex = new THREE.CanvasTexture(sCvs);
     if (THREE.EquirectangularReflectionMapping !== undefined) {
       skyTex.mapping = THREE.EquirectangularReflectionMapping;
     }
 
-    // 5. Realistic Indian Urban Building Facades (plaster grain, reflective windows, balconies, awnings)
+    // 5. Realistic Weathered Indian Urban Facades (dark tinted glass, concrete grime, muted shopboards)
     const buildingTexs = [
-      { base: '#dfd3c3', trim: '#b8a994', awning: '#0369a1' },
-      { base: '#cfa788', trim: '#a67d5d', awning: '#b91c1c' },
-      { base: '#cbd5e1', trim: '#94a3b8', awning: '#15803d' },
-      { base: '#e2d9c8', trim: '#b0a490', awning: '#d97706' }
-    ].map(({ base, trim, awning }) => {
+      { base: '#c9bfb0', trim: '#9a8f7f', board: '#1e3a5f', win: '#16202e' },
+      { base: '#b89478', trim: '#8c6b52', board: '#5b2323', win: '#1b222c' },
+      { base: '#aeb6bf', trim: '#7f8a96', board: '#1e4631', win: '#15202b' },
+      { base: '#cfc7b8', trim: '#a19888', board: '#6e471b', win: '#1a2029' },
+      { base: '#9ea7b2', trim: '#717b87', board: '#2b3445', win: '#121a24' }
+    ].map(({ base, trim, board, win }) => {
       const bCvs = document.createElement('canvas'); bCvs.width = 256; bCvs.height = 512;
       const bCtx = bCvs.getContext('2d');
       bCtx.fillStyle = base; bCtx.fillRect(0, 0, 256, 512);
-      // Plaster weathering
-      for (let i = 0; i < 1200; i++) {
-        bCtx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.05)';
+      // Subtle vertical rain/dust weathering gradient
+      const gr = bCtx.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0.0, 'rgba(30,28,24,0.16)');
+      gr.addColorStop(0.25, 'rgba(0,0,0,0.0)');
+      gr.addColorStop(0.85, 'rgba(35,30,24,0.12)');
+      gr.addColorStop(1.0, 'rgba(25,22,18,0.26)');
+      bCtx.fillStyle = gr; bCtx.fillRect(0, 0, 256, 512);
+      for (let i = 0; i < 2000; i++) {
+        bCtx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.045)' : 'rgba(255,255,255,0.04)';
         bCtx.fillRect((i * 53) % 256, (i * 97) % 512, 3, 3);
       }
-      // Floor slab ledges
+      // Concrete floor ledges & pillars
       bCtx.fillStyle = trim;
-      for (let f = 0; f < 6; f++) bCtx.fillRect(0, f * 76, 256, 6);
-      // Recessed windows with sky reflection & frames
+      for (let f = 0; f < 6; f++) bCtx.fillRect(0, f * 78, 256, 7);
+      bCtx.fillRect(0, 0, 10, 512); bCtx.fillRect(246, 0, 10, 512);
+      // Realistic dark recessed windows with mullions & subtle warm interior/sky reflection
       for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 3; col++) {
-          const wx = 20 + col * 78, wy = 22 + row * 76;
-          bCtx.fillStyle = '#0f172a'; bCtx.fillRect(wx, wy, 54, 44);
-          const wg = bCtx.createLinearGradient(wx, wy, wx + 54, wy + 44);
-          wg.addColorStop(0, '#38bdf8'); wg.addColorStop(0.5, '#1e3a5f'); wg.addColorStop(1, '#0f172a');
-          bCtx.fillStyle = wg; bCtx.fillRect(wx + 3, wy + 3, 48, 38);
-          bCtx.strokeStyle = '#cbd5e1'; bCtx.lineWidth = 2; bCtx.strokeRect(wx + 2, wy + 2, 50, 40);
-          bCtx.fillStyle = '#e2e8f0'; bCtx.fillRect(wx - 4, wy + 44, 62, 5);
+          const wx = 22 + col * 76, wy = 20 + row * 78;
+          bCtx.fillStyle = 'rgba(0,0,0,0.35)'; bCtx.fillRect(wx - 2, wy - 2, 56, 46);
+          bCtx.fillStyle = win; bCtx.fillRect(wx, wy, 52, 42);
+          // Subtle diagonal glass reflection
+          bCtx.fillStyle = 'rgba(186,214,240,0.14)';
+          bCtx.beginPath(); bCtx.moveTo(wx, wy); bCtx.lineTo(wx + 28, wy); bCtx.lineTo(wx, wy + 34); bCtx.closePath(); bCtx.fill();
+          // Window mullion & sill
+          bCtx.fillStyle = '#334155'; bCtx.fillRect(wx + 25, wy, 2, 42);
+          bCtx.fillStyle = trim; bCtx.fillRect(wx - 4, wy + 42, 60, 5);
         }
       }
-      // Ground-floor shop awning with stripes + glass storefront
-      bCtx.fillStyle = awning; bCtx.fillRect(0, 396, 256, 30);
-      bCtx.fillStyle = 'rgba(255,255,255,0.28)';
-      for (let sx = 0; sx < 256; sx += 32) bCtx.fillRect(sx, 396, 14, 30);
-      bCtx.fillStyle = '#1e293b'; bCtx.fillRect(14, 426, 228, 86);
-      bCtx.fillStyle = 'rgba(254, 240, 138, 0.22)'; bCtx.fillRect(22, 434, 212, 68);
+      // Ground-floor commercial signboard + recessed dark shop shutter/glass
+      bCtx.fillStyle = board; bCtx.fillRect(10, 404, 236, 26);
+      bCtx.fillStyle = 'rgba(255,255,255,0.75)'; bCtx.fillRect(28, 414, 90, 5); bCtx.fillRect(130, 414, 55, 5);
+      bCtx.fillStyle = '#181c22'; bCtx.fillRect(16, 434, 224, 78);
+      bCtx.fillStyle = 'rgba(253,230,138,0.16)'; bCtx.fillRect(24, 442, 110, 58);
       return new THREE.CanvasTexture(bCvs);
     });
 
-    // 6. Soft-Touch Leather Grain Texture (Dashboard & Steering Rim)
+    // 6. Organic Alpha-Cutout Tropical Leaf Cluster Texture (replaces cartoon sphere trees!)
+    const fCvs = document.createElement('canvas'); fCvs.width = 256; fCvs.height = 256;
+    const fCtx = fCvs.getContext('2d');
+    fCtx.clearRect(0, 0, 256, 256);
+    const leafCols = ['#1b3b1e', '#264d26', '#33612e', '#417335', '#173018', '#4f823b'];
+    for (let i = 0; i < 360; i++) {
+      const ang = (i * 2.39996); // golden angle spiral
+      const rad = Math.sqrt(i / 360) * 104 + Math.sin(i * 1.7) * 10;
+      const lx = 128 + Math.cos(ang) * rad;
+      const ly = 128 + Math.sin(ang) * rad * 0.92;
+      fCtx.save();
+      fCtx.translate(lx, ly);
+      fCtx.rotate(ang + (i % 5) * 0.3);
+      fCtx.fillStyle = leafCols[i % leafCols.length];
+      fCtx.beginPath();
+      fCtx.ellipse(0, 0, 11 + (i % 6), 6 + (i % 4), 0, 0, Math.PI * 2);
+      fCtx.fill();
+      fCtx.restore();
+    }
+    const foliageTex = new THREE.CanvasTexture(fCvs);
+
+    // 7. Soft-Touch Leather Grain Texture (Dashboard & Steering Rim)
     const lCvs = document.createElement('canvas'); lCvs.width = 256; lCvs.height = 256;
     const lCtx = lCvs.getContext('2d');
-    lCtx.fillStyle = '#141923'; lCtx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 4500; i++) {
+    lCtx.fillStyle = '#161a20'; lCtx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 6000; i++) {
       const v = 16 + ((i * 17) % 16);
-      lCtx.fillStyle = `rgb(${v},${v + 3},${v + 7})`;
+      lCtx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
       lCtx.fillRect((i * 71) % 256, (i * 113) % 256, 2, 2);
     }
     const leatherTex = new THREE.CanvasTexture(lCvs);
     leatherTex.wrapS = THREE.RepeatWrapping; leatherTex.wrapT = THREE.RepeatWrapping;
     leatherTex.repeat.set(4, 2);
 
-    // 7. Curvv.ev Illuminated Glass Steering Wheel Center Pad
+    // 8. Curvv.ev Illuminated Glass Steering Wheel Center Pad
     const hCvs = document.createElement('canvas'); hCvs.width = 256; hCvs.height = 128;
     const hCtx = hCvs.getContext('2d');
     const hg = hCtx.createLinearGradient(0, 0, 0, 128);
-    hg.addColorStop(0, '#111827'); hg.addColorStop(1, '#030712');
+    hg.addColorStop(0, '#11161f'); hg.addColorStop(1, '#04060a');
     hCtx.fillStyle = hg; hCtx.fillRect(0, 0, 256, 128);
-    hCtx.strokeStyle = 'rgba(56,189,248,0.65)'; hCtx.lineWidth = 3; hCtx.strokeRect(10, 10, 236, 108);
+    hCtx.strokeStyle = 'rgba(56,189,248,0.55)'; hCtx.lineWidth = 3; hCtx.strokeRect(10, 10, 236, 108);
     hCtx.fillStyle = '#f8fafc'; hCtx.font = 'bold 34px sans-serif'; hCtx.textAlign = 'center';
     hCtx.fillText('CURVV.EV', 128, 74);
     hCtx.fillStyle = '#f59e0b'; hCtx.fillRect(68, 92, 120, 4);
     const hubTex = new THREE.CanvasTexture(hCvs);
 
-    return { asphaltTex, curbTex, vergeTex, skyTex, buildingTexs, leatherTex, hubTex };
+    return { asphaltTex, curbTex, vergeTex, skyTex, buildingTexs, foliageTex, leatherTex, hubTex };
   }
 
   function make3DVehicleMesh(w, l, h, colorHex, kind = 'car', isBrakeLit = false) {
@@ -3284,19 +3321,26 @@
     while (tc.routeGroup.children.length > 0) {
       tc.routeGroup.remove(tc.routeGroup.children[0]);
     }
-    const roadMat = new THREE.MeshStandardMaterial({ map: tc.tex.asphaltTex, roughness: 0.90, metalness: 0.04 });
-    const curbMat = new THREE.MeshStandardMaterial({ map: tc.tex.curbTex, roughness: 0.78 });
-    const yellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const roadMat = new THREE.MeshStandardMaterial({ map: tc.tex.asphaltTex, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.12 });
+    const curbMat = new THREE.MeshStandardMaterial({ map: tc.tex.curbTex, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.15 });
+    const yellowMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
     const greenMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
-    const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 });
-    const coneStripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const bldgMats = tc.tex.buildingTexs.map(t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }));
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.35 });
+    const coneMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.55 });
+    const coneStripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const bldgMats = tc.tex.buildingTexs.map(t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.90, metalness: 0.02, envMapIntensity: 0.25 }));
+    const parapetMat = new THREE.MeshStandardMaterial({ color: 0x7c7870, roughness: 0.92 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.4 });
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
-    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x1e5631, roughness: 0.85 });
-    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.85 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.96 });
+    const foliageMat = new THREE.MeshStandardMaterial({
+      map: tc.tex.foliageTex,
+      alphaTest: 0.35,
+      side: THREE.DoubleSide,
+      roughness: 0.88,
+      metalness: 0.0,
+      envMapIntensity: 0.18
+    });
 
     for (const leg of route.legs) {
       for (const ar of leg.asphaltRects) {
@@ -3367,28 +3411,43 @@
         legGrp.add(bm);
       }
 
-      // Realistic roadside Indian buildings, tropical trees & streetlights
+      // Realistic roadside Indian buildings, alpha-cutout leafy trees & streetlights
       if (leg.length > 18) {
         const roadMargin = leg.type === 'uturn' ? 14.5 : (hw + 4.8);
         for (let y = 6; y < leg.length - 6; y += 11) {
           for (const side of [-1, 1]) {
-            const bx = side * (roadMargin + ((leg.idx + y) % 3) * 0.7);
+            const hash = (leg.idx * 31 + y * 13 + (side > 0 ? 7 : 3));
+            const bx = side * (roadMargin + (hash % 3) * 0.85);
             if ((y + leg.idx) % 22 === 6) {
-              // Layered tropical tree
-              const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 2.2, 8), trunkMat);
-              trunk.position.set(bx, 1.1, -y); trunk.castShadow = true;
-              const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.65, 9, 7), leafMat1);
-              c1.position.set(bx, 3.0, -y); c1.castShadow = true;
-              const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.25, 8, 6), leafMat2);
-              c2.position.set(bx + side * 0.4, 3.9, -y + 0.3);
-              legGrp.add(trunk, c1, c2);
+              // Organic leafy tropical tree (bark trunk + intersecting alpha-tested leaf canopy planes)
+              const th = 2.6 + (hash % 3) * 0.45;
+              const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.25, th, 8), trunkMat);
+              trunk.position.set(bx, th / 2, -y); trunk.castShadow = true;
+              legGrp.add(trunk);
+              const cw = 3.8 + (hash % 3) * 0.6;
+              for (let a = 0; a < 4; a++) {
+                const card = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw * 0.92), foliageMat);
+                card.position.set(bx, th + cw * 0.34, -y);
+                card.rotation.y = (a * Math.PI) / 4 + (hash % 5) * 0.15;
+                card.castShadow = true;
+                legGrp.add(card);
+              }
+              const cap = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.9, cw * 0.9), foliageMat);
+              cap.rotation.x = -Math.PI / 2;
+              cap.position.set(bx, th + cw * 0.48, -y);
+              legGrp.add(cap);
             } else {
-              // Textured multi-story Indian urban building with shopfront
-              const bh = 5.5 + ((leg.idx * 7 + y) % 4) * 2.2;
-              const bMat = bldgMats[(leg.idx + y) % bldgMats.length];
-              const bldg = new THREE.Mesh(new THREE.BoxGeometry(5.0, bh, 8.2), bMat);
-              bldg.position.set(bx + side * 2.0, bh / 2, -y); bldg.castShadow = true; bldg.receiveShadow = true;
-              legGrp.add(bldg);
+              // Varied weathered Indian urban building + rooftop parapet wall
+              const bh = 5.2 + (hash % 5) * 2.1;
+              const bw = 4.6 + (hash % 3) * 0.8;
+              const bd = 7.4 + (hash % 3) * 1.1;
+              const bMat = bldgMats[hash % bldgMats.length];
+              const bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bMat);
+              bldg.position.set(bx + side * (bw * 0.42), bh / 2, -y);
+              bldg.castShadow = true; bldg.receiveShadow = true;
+              const parapet = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.18, 0.45, bd + 0.18), parapetMat);
+              parapet.position.set(bx + side * (bw * 0.42), bh + 0.22, -y);
+              legGrp.add(bldg, parapet);
             }
           }
           // Streetlight pole on left verge every 22m
@@ -3467,7 +3526,7 @@
       tc.renderer.setSize(w, h, false);
       if (THREE.ACESFilmicToneMapping !== undefined) {
         tc.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        tc.renderer.toneMappingExposure = 1.06;
+        tc.renderer.toneMappingExposure = 0.95;
       }
       if (tc.renderer.shadowMap) {
         tc.renderer.shadowMap.enabled = true;
@@ -3477,7 +3536,7 @@
       tc.tex = createRealTextures();
       tc.scene = new THREE.Scene();
       tc.scene.background = new THREE.Color(0x93c5fd);
-      tc.scene.fog = new THREE.Fog(0xb8d4ea, 36, 125);
+      tc.scene.fog = new THREE.Fog(0xc9dbea, 60, 175);
 
       // Physically-Based Sky/Sun Environment Reflections (makes metallic car paint & glass look real!)
       if (THREE.PMREMGenerator) {
@@ -3489,7 +3548,7 @@
         } catch (e) { /* graceful fallback if headless */ }
       }
 
-      tc.camera = new THREE.PerspectiveCamera(62, w / h, 0.1, 180);
+      tc.camera = new THREE.PerspectiveCamera(54, w / h, 0.05, 180);
 
       // Golden-hour Indian daylight sky dome (follows car so horizon stays infinite)
       tc.skyDome = new THREE.Mesh(
@@ -3498,8 +3557,8 @@
       );
       tc.scene.add(tc.skyDome);
 
-      tc.scene.add(new THREE.HemisphereLight(0xaad6fa, 0x6b6356, 0.85));
-      const sun = new THREE.DirectionalLight(0xfff5e0, 1.35);
+      tc.scene.add(new THREE.HemisphereLight(0xaad6fa, 0x6b6356, 0.55));
+      const sun = new THREE.DirectionalLight(0xfff1d6, 1.75);
       sun.position.set(40, 75, 35);
       sun.castShadow = true;
       if (sun.shadow) {
@@ -3539,162 +3598,164 @@
         tc.interiorGroup.add(cabinLight);
       }
 
-      // 1. Sculpted Aerodynamic Curvv.ev Hood (Pearlescent Prismatic White with Sky Reflections!)
-      const hoodMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.14, metalness: 0.55 });
-      if (THREE.Shape && THREE.ExtrudeGeometry) {
-        const hShape = new THREE.Shape();
-        hShape.moveTo(0.0, 0.0);
-        hShape.lineTo(1.32, -0.12);
-        hShape.lineTo(1.36, -0.18);
-        hShape.lineTo(0.0, -0.08);
-        hShape.closePath();
-        const hExt = new THREE.ExtrudeGeometry(hShape, { depth: 1.54, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 3 });
-        hExt.center();
-        const hoodMesh = new THREE.Mesh(hExt, hoodMat);
-        hoodMesh.rotation.y = Math.PI / 2;
-        hoodMesh.position.set(0, 0.93, -1.48);
-        tc.interiorGroup.add(hoodMesh);
-      } else {
-        const hood = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, 1.38), hoodMat);
-        hood.position.set(0, 0.91, -1.46); hood.rotation.x = 0.06;
-        tc.interiorGroup.add(hood);
+      // 1. Organically Sculpted Curvv.ev Metallic Hood (smooth vertex contours, no boxy edges!)
+      const hoodMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.22, metalness: 0.68, envMapIntensity: 0.85 });
+      const hoodGeo = new THREE.PlaneGeometry(1.66, 1.38, 24, 16);
+      if (hoodGeo.attributes && hoodGeo.attributes.position) {
+        const pos = hoodGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i); // -0.83 .. +0.83
+          const y = pos.getY(i); // -0.69 (rear) .. +0.69 (front)
+          const t = (y + 0.69) / 1.38; // 0 at windshield cowl, 1 at front nose
+          const nx = Math.abs(x) / 0.83;
+          // Smooth aerodynamic crown + gentle downward slope toward nose + subtle fender arches
+          const slopeDown = -0.14 * Math.pow(t, 1.35);
+          const centerCrown = 0.025 * Math.cos(nx * Math.PI * 0.5);
+          const fenderBulge = 0.022 * Math.exp(-Math.pow((nx - 0.68) / 0.16, 2)) * (1 - 0.4 * t);
+          const edgeRoll = -0.04 * Math.pow(nx, 4);
+          pos.setZ(i, slopeDown + centerCrown + fenderBulge + edgeRoll);
+        }
+        if (hoodGeo.computeVertexNormals) hoodGeo.computeVertexNormals();
       }
-      // Sculpted hood fender creases
-      for (const sx of [-0.54, 0.54]) {
-        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.032, 1.24), hoodMat);
-        ridge.position.set(sx, 0.97, -1.42);
-        ridge.rotation.x = 0.085;
-        tc.interiorGroup.add(ridge);
-      }
-      const drl = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.022, 0.03), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-      drl.position.set(0, 0.85, -2.16);
-      tc.interiorGroup.add(drl);
+      const hoodMesh = new THREE.Mesh(hoodGeo, hoodMat);
+      hoodMesh.rotation.x = -Math.PI / 2;
+      hoodMesh.position.set(0, 0.90, -1.52);
+      tc.interiorGroup.add(hoodMesh);
       // Black cowl grille + resting windshield wipers
-      const cowlMat = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.82, metalness: 0.12 });
-      const cowl = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.06, 0.16), cowlMat);
-      cowl.position.set(0, 0.96, -0.84);
-      const wiperL = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.015, 0.022), cowlMat);
-      wiperL.position.set(-0.28, 0.995, -0.85); wiperL.rotation.y = 0.09;
-      const wiperR = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.015, 0.022), cowlMat);
-      wiperR.position.set(0.32, 0.985, -0.83); wiperR.rotation.y = -0.07;
+      const cowlMat = new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: 0.84, metalness: 0.12 });
+      const cowl = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.05, 0.18), cowlMat);
+      cowl.position.set(0, 0.885, -0.84);
+      const wiperL = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.012, 0.020), cowlMat);
+      wiperL.position.set(-0.26, 0.915, -0.86); wiperL.rotation.y = 0.08;
+      const wiperR = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.012, 0.020), cowlMat);
+      wiperR.position.set(0.32, 0.912, -0.84); wiperR.rotation.y = -0.06;
       tc.interiorGroup.add(cowl, wiperL, wiperR);
 
-      // 2. Multi-Tier Sculpted Leather Dashboard + Curved Instrument Binnacle + AC Vents
-      const leatherMat = new THREE.MeshStandardMaterial({ map: tc.tex.leatherTex, roughness: 0.65, metalness: 0.08 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
-      const dashUpper = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.14, 0.56), leatherMat);
-      dashUpper.position.set(0, 0.86, -0.66);
-      const dashLower = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.26, 0.44), cowlMat);
-      dashLower.position.set(0, 0.68, -0.62);
-      // Curved binnacle visor shading the 10.25" digital instrument cluster
-      const binnacle = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.24, 16, 1, true, 0, Math.PI), leatherMat);
-      binnacle.rotation.z = Math.PI / 2; binnacle.rotation.y = Math.PI / 2;
-      binnacle.position.set(CAR.driverOffsetX, 0.89, -0.52);
+      // 2. Sleek Multi-Tier Curvv.ev Leather Dashboard (NO giant cylinder dome!)
+      const leatherMat = new THREE.MeshStandardMaterial({ map: tc.tex.leatherTex, roughness: 0.68, metalness: 0.06, envMapIntensity: 0.25 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xbfc7d2, roughness: 0.28, metalness: 0.82 });
+      const dashUpper = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.12, 0.56), leatherMat);
+      dashUpper.position.set(0, 0.85, -0.64);
+      const dashLower = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.28, 0.44), cowlMat);
+      dashLower.position.set(0, 0.67, -0.60);
+      // Slim, low-profile brow shading the 10.25" digital instrument cluster (shallow so full gauge is visible!)
+      const clusterBrow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.018, 0.045), leatherMat);
+      clusterBrow.position.set(CAR.driverOffsetX, 0.995, -0.575);
+      const clusterBack = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.145, 0.02), cowlMat);
+      clusterBack.position.set(CAR.driverOffsetX, 0.920, -0.585);
       // Brushed satin-metal trim strip + warm copper ambient LED light pipe
-      const dashTrim = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.024, 0.028), trimMat);
-      dashTrim.position.set(0, 0.84, -0.39);
-      const ambientStrip = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.010, 0.018), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-      ambientStrip.position.set(0, 0.822, -0.388);
+      const dashTrim = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.020, 0.026), trimMat);
+      dashTrim.position.set(0, 0.835, -0.37);
+      const ambientStrip = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.008, 0.016), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      ambientStrip.position.set(0, 0.820, -0.368);
       // Recessed slatted AC vents
       for (const vx of [-0.66, -0.18, 0.14, 0.72]) {
-        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.042, 0.02), cowlMat);
-        vent.position.set(vx, 0.81, -0.395);
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.038, 0.02), cowlMat);
+        vent.position.set(vx, 0.805, -0.375);
         tc.interiorGroup.add(vent);
       }
       // Steering column shroud + indicator/wiper stalks + regen paddle shifters
-      const colShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.22, 12), cowlMat);
-      colShroud.rotation.x = Math.PI / 2 - 0.30;
-      colShroud.position.set(CAR.driverOffsetX, 0.84, -0.43);
+      const colShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.24, 12), cowlMat);
+      colShroud.rotation.x = Math.PI / 2 - 0.28;
+      colShroud.position.set(CAR.driverOffsetX, 0.86, -0.45);
       for (const side of [-1, 1]) {
-        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.010, 0.12, 8), cowlMat);
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.11, 8), cowlMat);
         stalk.rotation.z = side * 1.35;
-        stalk.position.set(CAR.driverOffsetX + side * 0.09, 0.85, -0.39);
-        const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.068, 0.008), trimMat);
-        paddle.position.set(CAR.driverOffsetX + side * 0.115, 0.86, -0.365);
+        stalk.position.set(CAR.driverOffsetX + side * 0.09, 0.87, -0.40);
+        const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.062, 0.008), trimMat);
+        paddle.position.set(CAR.driverOffsetX + side * 0.112, 0.88, -0.375);
         tc.interiorGroup.add(stalk, paddle);
       }
-      tc.interiorGroup.add(dashUpper, dashLower, binnacle, dashTrim, ambientStrip, colShroud);
+      tc.interiorGroup.add(dashUpper, dashLower, clusterBrow, clusterBack, dashTrim, ambientStrip, colShroud);
 
       // 3. High-Res 10.25" Digital Instrument Cluster & 12.3" Floating Harman Touchscreen
       const cCvs = document.createElement('canvas'); cCvs.width = 512; cCvs.height = 256;
       tc.clusterCtx = cCvs.getContext('2d');
       tc.clusterTex = new THREE.CanvasTexture(cCvs);
-      const cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.13), new THREE.MeshBasicMaterial({ map: tc.clusterTex }));
-      cluster.position.set(CAR.driverOffsetX, 0.92, -0.50);
-      cluster.rotation.x = -0.18;
+      const cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.135), new THREE.MeshBasicMaterial({ map: tc.clusterTex }));
+      cluster.position.set(CAR.driverOffsetX, 0.922, -0.558);
+      cluster.rotation.x = 0.06;
       tc.interiorGroup.add(cluster);
 
       const iCvs = document.createElement('canvas'); iCvs.width = 512; iCvs.height = 256;
       tc.infoCtx = iCvs.getContext('2d');
       tc.infoTex = new THREE.CanvasTexture(iCvs);
-      const infoBezel = new THREE.Mesh(new THREE.BoxGeometry(0.355, 0.182, 0.016), trimMat);
-      infoBezel.position.set(0.02, 0.985, -0.53); infoBezel.rotation.y = 0.18;
-      const infoScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: tc.infoTex }));
-      infoScreen.position.set(0.022, 0.985, -0.520); infoScreen.rotation.y = 0.18;
+      const infoBezel = new THREE.Mesh(new THREE.BoxGeometry(0.315, 0.162, 0.014), cowlMat);
+      infoBezel.position.set(0.02, 0.945, -0.55); infoBezel.rotation.y = 0.22;
+      const infoScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.15), new THREE.MeshBasicMaterial({ map: tc.infoTex }));
+      infoScreen.position.set(0.022, 0.945, -0.541); infoScreen.rotation.y = 0.22;
       tc.interiorGroup.add(infoBezel, infoScreen);
 
-      // 4. Sculpted Flat-Bottom 4-Spoke Illuminated Curvv.ev Steering Wheel (RHD)
+      // 4. Sculpted 4-Spoke Illuminated Curvv.ev Steering Wheel (RHD, cleanly framed)
       tc.steerGroup = new THREE.Group();
-      tc.steerGroup.position.set(CAR.driverOffsetX, 0.84, -0.31);
-      tc.steerGroup.rotation.x = -0.32;
-      const rimMat = new THREE.MeshStandardMaterial({ map: tc.tex.leatherTex, roughness: 0.42, metalness: 0.12 });
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.174, 0.019, 16, 44), rimMat);
+      tc.steerGroup.position.set(CAR.driverOffsetX, 0.855, -0.32);
+      tc.steerGroup.rotation.x = -0.28;
+      const rimMat = new THREE.MeshStandardMaterial({ map: tc.tex.leatherTex, roughness: 0.42, metalness: 0.10 });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.018, 16, 48), rimMat);
       tc.steerGroup.add(rim);
-      const marker12 = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.042, 0.044), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-      marker12.position.set(0, 0.174, 0);
+      const marker12 = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.038, 0.040), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      marker12.position.set(0, 0.168, 0);
       tc.steerGroup.add(marker12);
-      // Satin-silver horizontal & dual lower spokes + thumb control pods
-      const spokeH = new THREE.Mesh(new THREE.BoxGeometry(0.328, 0.032, 0.020), trimMat);
-      const podL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.042, 0.028), cowlMat);
-      podL.position.set(-0.105, 0.005, 0.004);
-      const podR = podL.clone(); podR.position.x = 0.105;
-      const spokeBL = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.145, 0.018), trimMat);
-      spokeBL.position.set(-0.044, -0.095, 0); spokeBL.rotation.z = -0.30;
-      const spokeBR = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.145, 0.018), trimMat);
-      spokeBR.position.set(0.044, -0.095, 0); spokeBR.rotation.z = 0.30;
-      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.076, 0.034), cowlMat);
+      const spokeH = new THREE.Mesh(new THREE.BoxGeometry(0.316, 0.028, 0.018), trimMat);
+      const podL = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.038, 0.026), cowlMat);
+      podL.position.set(-0.100, 0.004, 0.004);
+      const podR = podL.clone(); podR.position.x = 0.100;
+      const spokeBL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.140, 0.016), trimMat);
+      spokeBL.position.set(-0.042, -0.092, 0); spokeBL.rotation.z = -0.30;
+      const spokeBR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.140, 0.016), trimMat);
+      spokeBR.position.set(0.042, -0.092, 0); spokeBR.rotation.z = 0.30;
+      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.072, 0.032), cowlMat);
       hub.position.z = 0.01;
-      const hubGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.106, 0.054), new THREE.MeshBasicMaterial({ map: tc.tex.hubTex }));
+      const hubGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.100, 0.050), new THREE.MeshBasicMaterial({ map: tc.tex.hubTex }));
       hubGlow.position.z = 0.028;
       tc.steerGroup.add(spokeH, podL, podR, spokeBL, spokeBR, hub, hubGlow);
       tc.interiorGroup.add(tc.steerGroup);
 
-      // 5. Full Cabin Framing: A-Pillars, Roof Headliner, Sun Visors, Door Sills & IRVM
-      const headlinerMat = new THREE.MeshStandardMaterial({ color: 0x262c36, roughness: 0.90 });
-      for (const sx of [-0.84, 0.84]) {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.92, 0.085), headlinerMat);
-        pil.position.set(sx, 1.32, -0.52); pil.rotation.x = -0.68;
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.85), leatherMat);
-        sill.position.set(sx * 1.03, 0.84, -0.25);
+      // 5. Full Cabin Framing: Properly Anchored A-Pillars meeting Roof Header cleanly!
+      const headlinerMat = new THREE.MeshStandardMaterial({ color: 0x1e232b, roughness: 0.92, envMapIntensity: 0.15 });
+      for (const side of [-1, 1]) {
+        // Exact anchor from dash windshield corner (side*0.85, 0.88, -0.84) to roof header corner (side*0.76, 1.66, -0.32)
+        const p0 = { x: side * 0.85, y: 0.86, z: -0.86 };
+        const p1 = { x: side * 0.76, y: 1.66, z: -0.32 };
+        const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
+        const len = Math.hypot(dx, dy, dz);
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.068, len, 0.072), headlinerMat);
+        pil.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2);
+        pil.rotation.x = Math.atan2(dz, dy);
+        pil.rotation.z = -Math.atan2(dx, dy);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.90), leatherMat);
+        sill.position.set(side * 0.89, 0.84, -0.40);
         tc.interiorGroup.add(pil, sill);
       }
-      const roofHeader = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.09, 0.55), headlinerMat);
-      roofHeader.position.set(0, 1.69, -0.18);
-      for (const sx of [-0.42, 0.42]) {
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.14), headlinerMat);
-        visor.position.set(sx, 1.63, -0.34); visor.rotation.x = 0.12;
+      const roofHeader = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.08, 0.56), headlinerMat);
+      roofHeader.position.set(0, 1.68, -0.14);
+      for (const sx of [-0.38, 0.38]) {
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.022, 0.14), headlinerMat);
+        visor.position.set(sx, 1.62, -0.32); visor.rotation.x = 0.10;
         tc.interiorGroup.add(visor);
       }
-      const irvmStem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.010, 0.10, 8), cowlMat);
+      const irvmStem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.10, 8), cowlMat);
       irvmStem.position.set(0.0, 1.62, -0.44);
-      const irvm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.056, 0.024), cowlMat);
+      const irvm = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.050, 0.022), cowlMat);
       irvm.position.set(0.0, 1.56, -0.44);
-      const irvmGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.044), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.05, metalness: 0.95 }));
-      irvmGlass.position.set(0.0, 1.56, -0.427);
+      const irvmGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.184, 0.040), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.06, metalness: 0.92 }));
+      irvmGlass.position.set(0.0, 1.56, -0.428);
       tc.interiorGroup.add(roofHeader, irvmStem, irvm, irvmGlass);
 
-      // 6. Gloss-Black Aerodynamic ORVMs on Door Stalks with Live Proximity Readout
-      const orvmShellMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.18, metalness: 0.65 });
+      // 6. Gloss-Black Aerodynamic ORVMs cleanly mounted outside the A-Pillars
+      const orvmShellMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.20, metalness: 0.60 });
       function makeORVM(side) {
         const grp = new THREE.Group();
-        grp.position.set(side * 0.98, 1.03, -0.58);
-        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.08), orvmShellMat);
-        grp.add(housing);
+        grp.position.set(side * 0.96, 1.01, -0.78);
+        const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.05), orvmShellMat);
+        stalk.position.set(-side * 0.08, -0.03, 0);
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.115, 0.07), orvmShellMat);
+        grp.add(stalk, housing);
         const cvs = document.createElement('canvas'); cvs.width = 128; cvs.height = 96;
         const ctxM = cvs.getContext('2d');
         const texM = new THREE.CanvasTexture(cvs);
-        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.115), new THREE.MeshBasicMaterial({ map: texM }));
-        glass.position.z = 0.042;
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.165, 0.095), new THREE.MeshBasicMaterial({ map: texM }));
+        glass.position.z = 0.038;
         glass.rotation.y = side * -0.18;
         grp.add(glass);
         tc.interiorGroup.add(grp);
@@ -3898,10 +3959,11 @@
     const jx = state.joltTimer > 0 ? Math.sin(state.joltTimer * 120) * 0.03 : 0;
     const jy = state.joltTimer > 0 ? Math.cos(state.joltTimer * 170) * 0.03 : 0;
     if (!isRev) {
-      const eyeW = localToWorld(CAR.driverOffsetX + jx, -0.05, state.x, state.y, state.heading);
+      // Realistic seated eye point: ~0.72m behind the steering wheel rim (was 0.36m, which made the cabin look giant)
+      const eyeW = localToWorld(CAR.driverOffsetX + jx, -0.34, state.x, state.y, state.heading);
       const lookW = localToWorld(CAR.driverOffsetX, 14.0, state.x, state.y, state.heading);
-      tc.camera.position.set(eyeW.x, 1.32 + jy, -eyeW.y);
-      tc.camera.lookAt(lookW.x, 1.05, -lookW.y);
+      tc.camera.position.set(eyeW.x, 1.27 + jy, -eyeW.y);
+      tc.camera.lookAt(lookW.x, 1.04, -lookW.y);
     } else {
       const eyeW = localToWorld(0, -1.95, state.x, state.y, state.heading);
       const lookW = localToWorld(0, -12.0, state.x, state.y, state.heading);
