@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Nexon.ev Creative 45 RHD — Steering &amp; Judgment Simulator (India)</title>
+<title>Tata Curvv.ev RHD 3D Driving Simulator — Long Drive (India)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-2: #0b1220;
-    --border: #334155;
+    --bg: #0a0f1d;
+    --panel: #161f33;
+    --panel-2: #080d1a;
+    --border: #2a3752;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
+    --copper: #f59e0b;
     --green: #22c55e;
     --amber: #f59e0b;
     --red: #ef4444;
@@ -267,27 +269,19 @@
 <div class="app">
   <!-- Top Bar -->
   <div class="topbar">
-    <div class="brand">NEXON.EV 45</div>
+    <div class="brand" style="display:flex;align-items:center;gap:6px;">
+      <span style="color:#f59e0b;letter-spacing:0.6px;">CURVV.EV</span>
+      <span style="font-size:10px;padding:2px 6px;border-radius:5px;background:#1e293b;border:1px solid #334155;color:#38bdf8;">55 kWh RHD</span>
+    </div>
     <div class="role-switch" title="Switch between automated Tutor demo and manual Driver control">
       <button id="btnRoleTutor" class="role-btn tutor">Tutor (Auto)</button>
       <button id="btnRoleDriver" class="role-btn active">Driver (You)</button>
     </div>
-    <div class="modes">
-      <button class="mode-btn active" data-mode="commute">1. City Commute</button>
-      <button class="mode-btn" data-mode="lab">2. Steering Lab</button>
-      <button class="mode-btn" data-mode="leftturn">3. Left Turn</button>
-      <button class="mode-btn" data-mode="rightturn">4. Right Turn</button>
-      <button class="mode-btn" data-mode="narrow">5. Left Judgment</button>
-      <button class="mode-btn" data-mode="rightjudge">6. Right Judgment</button>
-      <button class="mode-btn" data-mode="lanechange">7. Lane Change</button>
-      <button class="mode-btn" data-mode="narrowroad">8. Narrow Road</button>
-      <button class="mode-btn" data-mode="traffic">9. Bumper Traffic</button>
-      <button class="mode-btn" data-mode="uturn">10. U-Turn</button>
-      <button class="mode-btn" data-mode="reversebay">11. Reverse Bay</button>
-      <button class="mode-btn" data-mode="ka41">12. KA-41 DL Track</button>
+    <div class="modes" style="align-items:center;padding-left:4px;">
+      <span style="font-size:11px;color:#cbd5e1;font-weight:600;white-space:nowrap;">10-Stage Long Drive: Warmup &rarr; Left/Right Turns &rarr; Judgment &rarr; Lane Change &rarr; Narrow Bazaar &rarr; Traffic &rarr; U-Turn &rarr; Reverse Bay</span>
     </div>
     <div class="toggles">
-      <a href="notes.html" class="toggle-link" title="Open Nexon.ev Driving Notes">Guide</a>
+      <a href="notes.html" class="toggle-link" title="Open EV Driving Notes">Guide</a>
       <button id="btnTilt" title="Use iPad/Android gyro &amp; accelerometer to steer by tilting">Tilt Steer</button>
       <button id="btnArcs" class="active">Arcs</button>
       <button id="btnXray" class="active">X-Ray</button>
@@ -302,37 +296,39 @@
     <div class="metrics" id="metricsText">Clearance: --</div>
   </div>
 
-  <!-- City Commute Sub-Bar -->
+  <!-- Long Drive Sub-Bar -->
   <div id="commuteBar" class="ka41-bar" style="display:flex;">
-    <span style="font-weight:700;color:#38bdf8;margin-right:2px;white-space:nowrap;">CITY COMMUTE:</span>
-    <span id="commuteProg" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f1f5f9;white-space:nowrap;">Dist: 0 / 450m &bull; Leg 1/9</span>
+    <span style="font-weight:700;color:#f59e0b;margin-right:2px;white-space:nowrap;">LONG DRIVE:</span>
+    <select id="stageSelect" title="Jump directly to any stage in the Long Drive" style="background:#1e293b;color:#f1f5f9;border:1px solid #334155;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:600;max-width:210px;">
+      <option value="0">1/10. Departure &amp; Steering Warmup</option>
+      <option value="1">2/10. Left-Side Judgment</option>
+      <option value="2">3/10. 90° Left Turn</option>
+      <option value="3">4/10. Right-Side Judgment</option>
+      <option value="4">5/10. 90° Right Turn</option>
+      <option value="5">6/10. Lane Change &amp; Overtake</option>
+      <option value="6">7/10. Narrow Bazaar (4.6m)</option>
+      <option value="7">8/10. Bumper-to-Bumper Traffic</option>
+      <option value="8">9/10. Median U-Turn</option>
+      <option value="9">10/10. Reverse Bay Parking</option>
+    </select>
+    <span id="commuteProg" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f1f5f9;white-space:nowrap;">Dist: 0 / 510m &bull; Stage 1/10</span>
     <span id="commuteCue" style="padding:3px 9px;border-radius:7px;background:#1e293b;border:1px solid #334155;color:#fbbf24;font-weight:600;white-space:nowrap;">NEXT: ...</span>
     <span id="commuteScore" class="adtt-badge">Hits: 0 | Opp: 0 | Potholes: 0</span>
     <button id="btnTrafficLevel" class="ka41-stage-btn active" title="Adjust live traffic density" style="white-space:nowrap;flex-shrink:0;">Traffic: Normal</button>
-    <button id="btnNewRoute" class="good" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">New Route</button>
-  </div>
-
-  <!-- KA-41 ADTT Stage Sub-Bar -->
-  <div id="ka41Bar" class="ka41-bar" style="display:none;">
-    <span style="font-weight:700;color:#38bdf8;margin-right:2px;">KA-41 ADTT:</span>
-    <button class="ka41-stage-btn active" data-stage="eight">1. Figure-8 Track</button>
-    <button class="ka41-stage-btn" data-stage="h">2. H-Track</button>
-    <button class="ka41-stage-btn" data-stage="srev">3. S-Reverse</button>
-    <button class="ka41-stage-btn" data-stage="grad">4. Gradient Ramp</button>
-    <span id="adttBadge" class="adtt-badge">ADTT SENSOR: READY</span>
+    <button id="btnNewRoute" class="good" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">Restart Drive</button>
   </div>
 
   <!-- Split Viewports -->
   <div class="viewports">
     <div class="vp-box">
       <canvas id="topCanvas"></canvas>
-      <div class="vp-label">Top-Down View (Nexon.ev 4.00m &times; 1.80m)</div>
+      <div class="vp-label">Top-Down View (Curvv.ev 4.31m &times; 1.81m)</div>
       <div class="vp-sub">Cyan = Front tires &bull; Amber = Inner rear cut-in &bull; Dashed = Bumper swing</div>
     </div>
     <div class="vp-box">
       <canvas id="cockpitCanvas"></canvas>
-      <div class="vp-label" id="cockpitLabel">Driver's Seat View (Right-Hand Drive)</div>
-      <div class="vp-sub" id="cockpitSub">Blue = Left tire &bull; Green = Right tire (RHD)</div>
+      <div class="vp-label" id="cockpitLabel">3D Driver Cockpit (Curvv.ev RHD)</div>
+      <div class="vp-sub" id="cockpitSub">3D WebGL Cockpit &bull; Blue = Left tire &bull; Green = Right tire</div>
     </div>
   </div>
 
@@ -360,15 +356,19 @@
         <button id="btnStepL">-90&deg;</button>
         <div class="wheel-stage" id="wheelStage" title="Drag around center to steer">
           <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" fill="none" stroke="#334155" stroke-width="10"/>
-            <circle cx="50" cy="50" r="42" fill="none" stroke="#94a3b8" stroke-width="6"/>
-            <!-- Top center tape marker (like rally/learner marker) -->
-            <rect x="46" y="4" width="8" height="10" rx="2" fill="#ef4444"/>
-            <!-- Spokes -->
-            <line x1="12" y1="50" x2="88" y2="50" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
-            <line x1="50" y1="50" x2="50" y2="88" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="50" cy="50" r="13" fill="#1e293b" stroke="#475569" stroke-width="3"/>
-            <text x="50" y="53" text-anchor="middle" font-size="8" fill="#38bdf8" font-weight="bold">NEXON</text>
+            <!-- Curvv.ev 4-spoke flat-bottom illuminated steering wheel -->
+            <path d="M 16 74 A 42 42 0 1 1 84 74 L 74 84 A 34 34 0 0 1 26 84 Z" fill="none" stroke="#334155" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M 16 74 A 42 42 0 1 1 84 74 L 74 84 A 34 34 0 0 1 26 84 Z" fill="none" stroke="#94a3b8" stroke-width="5.5" stroke-linejoin="round"/>
+            <!-- Top center copper/red alignment marker -->
+            <rect x="46" y="4" width="8" height="10" rx="2" fill="#f59e0b"/>
+            <!-- 4-spoke sculpted arms -->
+            <line x1="12" y1="48" x2="36" y2="50" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+            <line x1="88" y1="48" x2="64" y2="50" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+            <line x1="33" y1="81" x2="42" y2="61" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+            <line x1="67" y1="81" x2="58" y2="61" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+            <!-- Illuminated center digital hub -->
+            <rect x="34" y="39" width="32" height="22" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="50" y="53" text-anchor="middle" font-size="7.5" fill="#f8fafc" font-weight="bold" letter-spacing="0.5">CURVV</text>
           </svg>
         </div>
         <button id="btnStepR">+90&deg;</button>
@@ -388,7 +388,7 @@
     <div class="ctrl-right" style="align-items:flex-end;">
       <button class="pedal" id="btnDrive">START<br/>MOVE</button>
       <div class="ev-controls">
-        <button id="btnDriveMode" class="ev-btn active" title="Cycle Nexon.ev Drive Mode: Eco / City / Sport">Mode: City</button>
+        <button id="btnDriveMode" class="ev-btn active" title="Cycle Curvv.ev Drive Mode: Eco / City / Sport">Mode: City</button>
         <button id="btnRegen" class="ev-btn active" title="Cycle Regenerative Braking Level: L0–L3">Regen: L2</button>
         <button id="btnAutoHold" class="ev-btn good" title="Toggle Auto Hold / Hill Hold on inclines">Auto Hold: ON</button>
       </div>
@@ -399,17 +399,17 @@
 
 <script>
 (() => {
-  // === NEXON.EV CREATIVE 45 DIMENSIONS (meters) ===
+  // === TATA CURVV.EV 55 DIMENSIONS (meters) ===
   const CAR = {
-    length: 3.995,
-    width: 1.802,
-    wheelbase: 2.498,
-    frontOverhang: 0.78,
-    rearOverhang: 0.717,
-    track: 1.56,
-    driverOffsetX: 0.42, // RHD: driver sits on the RIGHT side (+X in car-local coords, where +Y is forward)
+    length: 4.310,
+    width: 1.810,
+    wheelbase: 2.560,
+    frontOverhang: 0.875,
+    rearOverhang: 0.875,
+    track: 1.560,
+    driverOffsetX: 0.43, // RHD: driver sits on the RIGHT side (+X in car-local coords, where +Y is forward)
     maxSteerWheelDeg: 540, // 1.5 turns each way
-    maxTireDeg: 32.7 // 5.30m outer-front kerb-to-kerb turning radius
+    maxTireDeg: 32.5 // 5.35m outer-front kerb-to-kerb turning radius
   };
 
   // === STATE ===
@@ -478,7 +478,8 @@
   const topCanvas = document.getElementById('topCanvas');
   const cockpitCanvas = document.getElementById('cockpitCanvas');
   const topCtx = topCanvas.getContext('2d');
-  const cockCtx = cockpitCanvas.getContext('2d');
+  let cockCtx = null; // Lazy fallback only if WebGL/Three.js is unavailable
+  const stageSelect = document.getElementById('stageSelect');
   const coachBar = document.getElementById('coachBar');
   const coachText = document.getElementById('coachText');
   const metricsText = document.getElementById('metricsText');
@@ -632,30 +633,22 @@
     const DIRS = {
       0: { dx: 0, dy: 1, heading: 0 },
       1: { dx: 1, dy: 0, heading: Math.PI / 2 },
+      2: { dx: 0, dy: -1, heading: Math.PI },
       3: { dx: -1, dy: 0, heading: -Math.PI / 2 }
     };
 
-    // Shuffled hazard pool guaranteeing narrow, overtake, traffic (and no two consecutive legs same)
-    const pool = ['narrow', 'overtake', 'traffic'];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const remChoices = ['narrow', 'overtake', 'traffic'].filter(t => t !== pool[2]);
-    const s6Type = remChoices[Math.floor(rng() * remChoices.length)];
-    const firstDetour = rng() < 0.5 ? 'west' : 'east';
-    const secondDetour = firstDetour === 'west' ? 'east' : 'west';
-
+    // One unified 10-stage Long Drive containing all driving modes sequentially
     const specs = [
-      { type: pool[0], length: 50 + Math.floor(rng() * 6) },
-      { type: firstDetour === 'west' ? 'leftturn' : 'rightturn', approach: 49 + Math.floor(rng() * 6) },
-      { type: pool[1], length: 45 },
-      { type: firstDetour === 'west' ? 'rightturn' : 'leftturn', approach: 49 + Math.floor(rng() * 6) },
-      { type: pool[2], length: 50 + Math.floor(rng() * 6) },
-      { type: secondDetour === 'west' ? 'leftturn' : 'rightturn', approach: 49 + Math.floor(rng() * 6) },
-      { type: s6Type, length: 45 },
-      { type: secondDetour === 'west' ? 'rightturn' : 'leftturn', approach: 49 + Math.floor(rng() * 6) },
-      { type: 'arrival', length: 30 }
+      { type: 'warmup', length: 38 },
+      { type: 'leftjudge', length: 42 },
+      { type: 'leftturn', approach: 40 },
+      { type: 'rightjudge', length: 42 },
+      { type: 'rightturn', approach: 40 },
+      { type: 'overtake', length: 52 },
+      { type: 'narrow', length: 48 },
+      { type: 'traffic', length: 50 },
+      { type: 'uturn', length: 36 },
+      { type: 'reversebay', length: 32 }
     ];
 
     const legs = [];
@@ -667,14 +660,14 @@
     let cx = 0, cy = 0, dirIdx = 0;
     let cumDist = 0;
 
-    function pushWP(wx, wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner) {
+    function pushWP(wx, wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner, dir = 1) {
       if (waypoints.length > 0) {
         const prev = waypoints[waypoints.length - 1];
         const seg = Math.hypot(wx - prev.x, wy - prev.y);
         if (seg < 0.05) return;
         cumDist += seg;
       }
-      waypoints.push({ x: wx, y: wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner, cumDist });
+      waypoints.push({ x: wx, y: wy, heading, speedLimit, legIdx, label, isOppAllowed, isCorner, dir, cumDist });
     }
 
     for (let idx = 0; idx < specs.length; idx++) {
@@ -823,7 +816,7 @@
         leg.twoLaneIdx = twoLaneCounter++;
         leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
         leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Curb' });
-        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Divider' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 4.6, legLen), label: 'Right Divider' });
         trafficState[idx] = { localT: 0, started: false };
         npcState[idx] = { oncT: rng() * 4.0, scooterT: 0, scooterStarted: false };
 
@@ -894,6 +887,129 @@
           const wp = localToWorld(lx, ly, cx, cy, heading);
           pushWP(wp.x, wp.y, heading + aa, 1.7, idx, leg.label, false, true);
         }
+      } else if (sp.type === 'warmup') {
+        leg.label = 'Departure & Steering Warmup';
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, legLen), label: 'Right Curb' });
+        for (const cyCone of [12.0, 16.0, 24.0, 28.0]) {
+          const cL = localToWorld(-3.3, cyCone, cx, cy, heading);
+          const cR = localToWorld(-0.3, cyCone, cx, cy, heading);
+          leg.staticObs.push({ type: 'cone', x: cL.x, y: cL.y, r: 0.24 });
+          leg.staticObs.push({ type: 'cone', x: cR.x, y: cR.y, r: 0.24 });
+        }
+        for (let ly = 2.0; ly <= legLen - 0.5; ly += 0.9) {
+          const lx = ly < 14 ? -1.8 : (ly < 24 ? blendX(-1.8, -1.65, 14, 24, ly) : blendX(-1.65, -1.8, 24, 34, ly));
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.8, idx, leg.label, false, false);
+        }
+      } else if (sp.type === 'leftjudge') {
+        leg.label = 'Left-Side Judgment (4.8m)';
+        leg.width = 4.8;
+        leg.twoLane = false;
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, 6.0));
+        leg.asphaltRects.push(legRect(leg, -2.4, 6.0, 2.4, legLen - 5.0));
+        leg.asphaltRects.push(legRect(leg, -3.6, legLen - 5.0, 3.6, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, 6.0), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, 6.0), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 6.0, -2.4, legLen - 5.0), label: 'Left Drain' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 2.4, 6.0, 5.6, legLen - 5.0), label: 'Right Wall' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, legLen - 5.0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, legLen - 5.0, 5.6, legLen), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, -2.35, 10.0, -1.55, 12.0), label: 'Parked Scooter', color: '#f59e0b' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, -2.35, 19.0, -0.70, 23.0), label: 'Parked Car', color: '#64748b' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, 0.95, 29.0, 2.25, 31.8), label: 'Auto-Rickshaw', color: '#eab308' });
+        for (let ly = 1.0; ly <= legLen - 0.5; ly += 0.9) {
+          let lx = -1.8;
+          if (ly < 8.0) lx = blendX(-1.8, 0.15, 2.0, 8.0, ly);
+          else if (ly < 16.0) lx = blendX(0.15, 0.60, 12.0, 17.5, ly);
+          else if (ly < 25.0) lx = 0.60;
+          else if (ly < 32.5) lx = blendX(0.60, -0.55, 24.5, 28.5, ly);
+          else lx = blendX(-0.55, -1.8, 32.5, legLen - 2.0, ly);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.3, idx, leg.label, true, false);
+        }
+      } else if (sp.type === 'rightjudge') {
+        leg.label = 'Right-Side Judgment (4.8m)';
+        leg.width = 4.8;
+        leg.twoLane = false;
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 3.6, 8.5));
+        leg.asphaltRects.push(legRect(leg, -2.4, 8.5, 2.4, legLen - 5.0));
+        leg.asphaltRects.push(legRect(leg, -3.6, legLen - 5.0, 3.6, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, 8.5), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 5.6, 8.5), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 8.5, -2.4, legLen - 5.0), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 2.4, 8.5, 5.6, legLen - 5.0), label: 'Right Divider' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, legLen - 5.0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, legLen - 5.0, 5.6, legLen), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, 1.0, 11.5, 2.35, 14.5), label: 'Right Tempo', color: '#f59e0b' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, 0.70, 21.0, 2.35, 25.0), label: 'Right Parked SUV', color: '#64748b' });
+        leg.staticObs.push({ type: 'parked', ...legRect(leg, -2.30, 30.5, -1.10, 33.0), label: 'Left Cart', color: '#eab308' });
+        const startLyR = (idx > 0 && specs[idx - 1].type === 'leftturn') ? 3.0 : 1.0;
+        for (let ly = startLyR; ly <= legLen - 0.5; ly += 0.9) {
+          let lx = -1.8;
+          if (ly < 9.5) lx = blendX(-1.8, -0.55, 2.5, 9.5, ly);
+          else if (ly < 25.5) lx = -0.55;
+          else if (ly < 34.0) lx = blendX(-0.55, 0.45, 25.5, 29.5, ly);
+          else lx = blendX(0.45, -1.8, 34.0, legLen - 2.0, ly);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 2.3, idx, leg.label, true, false);
+        }
+      } else if (sp.type === 'uturn') {
+        leg.label = 'Median U-Turn (180°)';
+        leg.width = 15.8;
+        leg.twoLane = false;
+        leg.asphaltRects.push(legRect(leg, -3.6, 0, 12.2, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, 0, -3.6, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 12.2, 0, 14.0, legLen), label: 'Right Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.6, legLen, 14.0, legLen + 2.0), label: 'Far Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 0, 4.6, 13.5), label: 'Median' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.6, 27.5, 4.6, legLen), label: 'Median' });
+        for (let ly = 1.0; ly <= 17.5; ly += 0.9) {
+          const lx = ly < 10.0 ? -1.8 : blendX(-1.8, -2.0, 10.0, 17.5, ly);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, ly < 12.0 ? 2.4 : 1.5, idx, leg.label, true, ly >= 12.0);
+        }
+        // 180-deg clockwise arc around (3.2, 17.5) with R = 5.2m (clears 5.35m Curvv.ev radius cleanly!)
+        for (let a = 0.14; a <= Math.PI + 0.01; a += 0.14) {
+          const aa = Math.min(Math.PI, a);
+          const lx = 3.2 - 5.2 * Math.cos(aa);
+          const ly = 17.5 + 5.2 * Math.sin(aa);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading + aa, 1.4, idx, leg.label, true, true);
+        }
+        for (let ly = 17.0; ly >= 0.5; ly -= 0.9) {
+          const wp = localToWorld(8.4, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading + Math.PI, 2.3, idx, leg.label, true, false);
+        }
+      } else if (sp.type === 'reversebay') {
+        leg.label = 'Destination: Reverse Bay';
+        leg.twoLane = false;
+        leg.asphaltRects.push(legRect(leg, -4.4, 0, 3.8, legLen));
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.8, 0, -4.4, legLen), label: 'Left Curb' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, 3.8, 0, 4.8, legLen), label: 'Right Divider' });
+        leg.staticObs.push({ type: 'curb', ...legRect(leg, -5.8, legLen, 4.8, legLen + 2.0), label: 'End Curb' });
+        leg.arrivalBox = { lx1: -4.1, ly1: 7.5, lx2: -1.3, ly2: 14.0 };
+        for (const [cxB, cyB] of [[-4.1, 7.5], [-1.3, 7.5], [-4.1, 14.0], [-1.3, 14.0]]) {
+          const cP = localToWorld(cxB, cyB, cx, cy, heading);
+          leg.staticObs.push({ type: 'cone', x: cP.x, y: cP.y, r: 0.20 });
+        }
+        // Pull past the bay in D
+        for (let ly = 1.0; ly <= 27.5; ly += 0.9) {
+          const lx = ly < 15.0 ? blendX(0.0, 0.1, 2.0, 15.0, ly) : blendX(0.1, -1.6, 15.0, 26.0, ly);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, ly > 23.0 ? 1.5 : 2.3, idx, leg.label, true, false, 1);
+        }
+        // Reverse into the bay in R (align to lx = -2.7 BEFORE the bay mouth at ly = 14.0)
+        for (let ly = 26.5; ly >= 17.5; ly -= 0.75) {
+          const lx = blendX(-1.6, -2.7, 26.5, 17.5, ly);
+          const wp = localToWorld(lx, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 1.2, idx, 'Reversing Into Bay (R)', true, true, -1);
+        }
+        for (let ly = 17.0; ly >= 10.5; ly -= 0.6) {
+          const wp = localToWorld(-2.7, ly, cx, cy, heading);
+          pushWP(wp.x, wp.y, heading, 1.0, idx, 'Aligning Inside Bay (R)', true, false, -1);
+        }
       }
 
       if (idx === 0 && !isTurn) {
@@ -905,7 +1021,7 @@
 
       // Compute world bounds for fast visibility & collision culling
       const cA = localToWorld(-6.5, -8.0, cx, cy, heading);
-      const cB = localToWorld(6.5, legLen + 10.0, cx, cy, heading);
+      const cB = localToWorld(sp.type === 'uturn' ? 15.0 : 6.5, legLen + 10.0, cx, cy, heading);
       leg.bounds = {
         minX: Math.min(cA.x, cB.x),
         minY: Math.min(cA.y, cB.y),
@@ -923,6 +1039,10 @@
         const nextOrigin = localToWorld(3.6, sp.approach + 3.6, cx, cy, heading);
         cx = nextOrigin.x; cy = nextOrigin.y;
         dirIdx = (dirIdx + 1) % 4;
+      } else if (sp.type === 'uturn') {
+        const nextOrigin = localToWorld(8.4, 0, cx, cy, heading);
+        cx = nextOrigin.x; cy = nextOrigin.y;
+        dirIdx = (dirIdx + 2) % 4;
       } else {
         const nextOrigin = localToWorld(0, legLen, cx, cy, heading);
         cx = nextOrigin.x; cy = nextOrigin.y;
@@ -944,7 +1064,8 @@
     if (commuteBar) commuteBar.style.display = state.mode === 'commute' ? 'flex' : 'none';
     if (state.mode !== 'commute') return;
     const c = state.commute;
-    if (commuteProg) commuteProg.textContent = `Dist: ${Math.round(c.dist)} / ${c.totalDist}m \u2022 Leg ${c.legIdx + 1}/9`;
+    if (commuteProg) commuteProg.textContent = `Dist: ${Math.round(c.dist)} / ${c.totalDist}m \u2022 Stage ${c.legIdx + 1}/10`;
+    if (stageSelect && stageSelect.value !== String(c.legIdx)) stageSelect.value = String(c.legIdx);
     if (commuteCue) commuteCue.textContent = c.cueText;
     if (btnTrafficLevel) {
       const lbl = c.trafficLevel === 'normal' ? 'Traffic: Normal' : (c.trafficLevel === 'light' ? 'Traffic: Light' : 'Traffic: Off');
@@ -954,7 +1075,7 @@
     if (commuteScore) {
       commuteScore.className = c.complete ? 'adtt-badge pass' : (c.hits > 0 || c.oppLane || c.potholeHits > 0 ? 'adtt-badge fail' : 'adtt-badge');
       commuteScore.textContent = c.complete
-        ? `COMMUTE COMPLETE! Hits: ${c.hits} | Opp: ${c.oppEvents} | Potholes: ${c.potholeHits}`
+        ? `LONG DRIVE COMPLETE! Hits: ${c.hits} | Opp: ${c.oppEvents} | Potholes: ${c.potholeHits}`
         : `Hits: ${c.hits} | Opp: ${c.oppEvents} | Potholes: ${c.potholeHits}${c.oppLane ? ' [OPP LANE!]' : ''}`;
     }
   }
@@ -1324,8 +1445,8 @@
       if (c.complete) {
         speed = 0; targetSteer = 0;
         c.completeWait += dt;
-        state.tutorMessage = `TUTOR (CITY COMMUTE): COMMUTE COMPLETE! (${c.totalDist}m, 0 Hits, 0 Opp Lane, ${c.potholeHits} Potholes). Restarting...`;
-        if (c.completeWait >= 2.5) { resetScenario(true); return { speed: 0, dir: 0 }; }
+        state.tutorMessage = `TUTOR (LONG DRIVE): COMPLETE! (${c.totalDist}m, ${c.hits} Hits, ${c.oppEvents} Opp Lane, ${c.potholeHits} Potholes). Restarting...`;
+        if (c.completeWait >= 2.8) { resetScenario(true); return { speed: 0, dir: 0 }; }
         steerTowards(targetSteer, dt);
         return { speed, dir };
       }
@@ -1343,15 +1464,17 @@
       c.wpIdx = bestIdx;
 
       const curWp = wps[c.wpIdx];
+      dir = curWp.dir === -1 ? -1 : 1;
+      state.gear = dir === -1 ? 'R' : 'D';
       const isCorner = curWp.isCorner || (wps[Math.min(wps.length - 1, c.wpIdx + 6)].isCorner);
-      const lookDist = isCorner ? 3.4 : 4.8;
+      const lookDist = dir === -1 ? 2.6 : (isCorner ? 3.4 : 4.8);
 
       let tgtIdx = c.wpIdx;
-      while (tgtIdx < wps.length - 1 && (wps[tgtIdx].cumDist - curWp.cumDist) < lookDist) {
+      while (tgtIdx < wps.length - 1 && wps[tgtIdx + 1].dir === dir && (wps[tgtIdx].cumDist - curWp.cumDist) < lookDist) {
         tgtIdx++;
       }
       const tgt = wps[tgtIdx];
-      targetSteer = purePursuitSteer(tgt.x, tgt.y, 1);
+      targetSteer = purePursuitSteer(tgt.x, tgt.y, dir);
       speed = curWp.speedLimit;
       if (isCorner && speed > 1.7) speed = 1.65;
 
@@ -1407,7 +1530,7 @@
         speed = Math.min(speed, Math.max(0.9, distLeft * 0.6));
       }
 
-      state.tutorMessage = `TUTOR (CITY COMMUTE) [${curWp.legIdx + 1}/9]: ${curWp.label} \u2014 ${c.cueText}`;
+      state.tutorMessage = `TUTOR (LONG DRIVE) [${curWp.legIdx + 1}/10]: ${curWp.label} \u2014 ${c.cueText}`;
     } else if (state.mode === 'lab') {
       if (t < 1.8) {
         speed = 0; targetSteer = -180;
@@ -2020,39 +2143,40 @@
     // Upcoming road-sign cue
     let nextSpecial = null;
     for (let i = c.legIdx + 1; i < route.legs.length; i++) {
-      const nl = route.legs[i];
-      if (nl.type === 'leftturn' || nl.type === 'rightturn' || nl.type === 'narrow' || nl.type === 'overtake' || nl.type === 'traffic' || nl.type === 'arrival') {
-        nextSpecial = nl;
-        break;
-      }
+      nextSpecial = route.legs[i];
+      break;
     }
     if (c.complete) {
-      c.cueText = 'COMMUTE COMPLETE!';
-    } else if (leg && leg.type === 'arrival') {
+      c.cueText = 'LONG DRIVE COMPLETE!';
+    } else if (leg && leg.type === 'reversebay') {
       const loc = worldToLegLocal(state.x, state.y, leg);
-      const rem = Math.max(0, Math.round(24.0 - loc.ly));
-      c.cueText = `GREEN ARRIVAL BOX in ${rem}m`;
-      if (loc.ly >= 21.5 && loc.ly <= 28.0 && loc.lx >= -3.3 && loc.lx <= -0.3) {
+      if (loc.ly < 18.0 && state.gear === 'D') {
+        c.cueText = 'PULL PAST GREEN BAY (21m), THEN SHIFT TO R';
+      } else if (state.gear === 'D') {
+        c.cueText = 'SHIFT TO R & REVERSE INTO GREEN BAY';
+      } else {
+        c.cueText = 'REVERSE SLOWLY INTO GREEN BAY (WATCH ORVMs)';
+      }
+      if (loc.ly >= 8.2 && loc.ly <= 13.8 && loc.lx >= -3.9 && loc.lx <= -1.5 && state.gear === 'R') {
         c.complete = true;
         c.dist = c.totalDist;
-        c.cueText = 'COMMUTE COMPLETE!';
+        c.cueText = 'LONG DRIVE COMPLETE!';
         if (state.role === 'driver') {
           state.moving = false;
           updateMoveUI();
         }
       }
-    } else if (nextSpecial) {
-      const targetWp = wps.find(w => w.legIdx === nextSpecial.idx);
-      const distAhead = targetWp ? Math.max(0, Math.round(targetWp.cumDist - curWp.cumDist)) : 0;
-      if (leg && leg.type === 'narrow') c.cueText = 'NARROW BAZAAR (4.6m) \u2014 WEAVE CLEANLY';
-      else if (leg && leg.type === 'overtake') c.cueText = 'SLOW TRUCK \u2014 OVERTAKE RIGHT & RETURN';
-      else if (leg && leg.type === 'traffic') c.cueText = 'STOP-AND-GO TRAFFIC \u2014 WATCH BRAKE LIGHTS';
-      else if (nextSpecial.type === 'leftturn') c.cueText = `NEXT: 90\u00b0 LEFT TURN in ${distAhead}m`;
-      else if (nextSpecial.type === 'rightturn') c.cueText = `NEXT: 90\u00b0 RIGHT TURN in ${distAhead}m`;
-      else if (nextSpecial.type === 'narrow') c.cueText = `NARROW BAZAAR AHEAD in ${distAhead}m`;
-      else if (nextSpecial.type === 'overtake') c.cueText = `SLOW TRUCK AHEAD in ${distAhead}m`;
-      else if (nextSpecial.type === 'traffic') c.cueText = `STOP-AND-GO TRAFFIC in ${distAhead}m`;
-      else c.cueText = `DESTINATION BOX in ${distAhead}m`;
+    } else if (leg) {
+      const nextWp = nextSpecial ? wps.find(w => w.legIdx === nextSpecial.idx) : null;
+      const distAhead = nextWp ? Math.max(0, Math.round(nextWp.cumDist - curWp.cumDist)) : 0;
+      if (leg.type === 'warmup') c.cueText = `WARMUP & CONES \u2014 NEXT: ${nextSpecial ? nextSpecial.label.toUpperCase() : ''} in ${distAhead}m`;
+      else if (leg.type === 'leftjudge') c.cueText = 'LEFT JUDGMENT \u2014 WATCH BLUE DOT & LEFT ORVM';
+      else if (leg.type === 'rightjudge') c.cueText = 'RIGHT JUDGMENT \u2014 WATCH GREEN DOT & RIGHT ORVM';
+      else if (leg.type === 'narrow') c.cueText = 'NARROW BAZAAR (4.6m) \u2014 WEAVE CLEANLY';
+      else if (leg.type === 'overtake') c.cueText = 'SLOW TRUCK \u2014 OVERTAKE RIGHT & RETURN';
+      else if (leg.type === 'traffic') c.cueText = 'STOP-AND-GO TRAFFIC \u2014 WATCH BRAKE LIGHTS';
+      else if (leg.type === 'uturn') c.cueText = 'MEDIAN U-TURN \u2014 HUG LEFT, FULL LOCK RIGHT';
+      else if (nextSpecial) c.cueText = `NEXT: ${nextSpecial.label.toUpperCase()} in ${distAhead}m`;
     }
 
     updateCommuteUI();
@@ -2405,7 +2529,7 @@
             ctx.fillStyle = '#bbf7d0';
             ctx.font = 'bold 10px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('ARRIVAL', (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
+            ctx.fillText(leg.type === 'reversebay' ? 'REV BAY' : 'ARRIVAL', (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 3);
             ctx.textAlign = 'left';
           }
         }
@@ -2677,29 +2801,47 @@
       drawProjectedArcs(ctx, toScr, ppm);
     }
 
-    // Draw Nexon.ev Body
+    // Draw Tata Curvv.ev SUV-Coupe Body
     const cScr = toScr(state.x, state.y);
     ctx.save();
     ctx.translate(cScr.x, cScr.y);
     ctx.rotate(state.heading);
 
     const cw = CAR.width * ppm, cl = CAR.length * ppm;
-    // Body shadow & shell
+    // Body shadow & coupe shell (Prismatic White / Copper accent)
     ctx.fillStyle = state.collision ? '#ef4444' : '#e2e8f0';
-    roundRect(ctx, -cw / 2, -cl / 2, cw, cl, 7);
+    roundRect(ctx, -cw / 2, -cl / 2, cw, cl, 9);
     ctx.fill();
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
 
-    // Windshield & rear glass
+    // Sculpted hood power lines
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-cw * 0.28, -cl * 0.44); ctx.lineTo(-cw * 0.24, -cl * 0.18);
+    ctx.moveTo(cw * 0.28, -cl * 0.44); ctx.lineTo(cw * 0.24, -cl * 0.18);
+    ctx.stroke();
+
+    // Full-width Front LED DRL lightbar
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-cw * 0.40, -cl * 0.48); ctx.lineTo(cw * 0.40, -cl * 0.48); ctx.stroke();
+
+    // Panoramic Sunroof + Windshield + Sloped Fastback Rear Glass
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, -cw * 0.39, -cl * 0.19, cw * 0.78, cl * 0.18, 4); ctx.fill(); // front windshield
     ctx.fillStyle = '#1e293b';
-    roundRect(ctx, -cw * 0.4, -cl * 0.16, cw * 0.8, cl * 0.22, 4); ctx.fill(); // front windshield
-    roundRect(ctx, -cw * 0.38, cl * 0.24, cw * 0.76, cl * 0.16, 3); ctx.fill(); // rear glass
+    roundRect(ctx, -cw * 0.34, -cl * 0.01, cw * 0.68, cl * 0.23, 3); ctx.fill(); // panoramic sunroof
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, -cw * 0.35, cl * 0.23, cw * 0.70, cl * 0.19, 4); ctx.fill(); // fastback coupe rear glass
+
+    // Connected Rear LED Tailbar
+    ctx.strokeStyle = state.gear === 'R' ? '#f8fafc' : '#ef4444'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-cw * 0.38, cl * 0.48); ctx.lineTo(cw * 0.38, cl * 0.48); ctx.stroke();
 
     // ORVMs (Side mirrors: ~16cm overhang per side)
     const mw = Math.max(3, 0.16 * ppm), ml = Math.max(6, 0.24 * ppm);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(-cw / 2 - mw, -cl * 0.12, mw, ml);
-    ctx.fillRect(cw / 2, -cl * 0.12, mw, ml);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-cw / 2 - mw, -cl * 0.14, mw, ml);
+    ctx.fillRect(cw / 2, -cl * 0.14, mw, ml);
 
     // Driver head indicator on RIGHT side (RHD)
     ctx.fillStyle = '#38bdf8';
@@ -2805,8 +2947,552 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  // === RENDER COCKPIT (DRIVER'S SEAT RHD / REVERSE PERSPECTIVE) ===
+  // === 3D CURVV.EV DRIVER COCKPIT (THREE.JS WEBGL) ===
+  const threeCockpit = {
+    initialized: false,
+    active: false,
+    renderer: null,
+    scene: null,
+    camera: null,
+    routeGroup: null,
+    dynGroup: null,
+    builtRouteRef: null,
+    carRig: null,
+    interiorGroup: null,
+    steerGroup: null,
+    dotL: null,
+    dotR: null,
+    clusterCtx: null,
+    clusterTex: null,
+    infoCtx: null,
+    infoTex: null,
+    orvmLCtx: null,
+    orvmLTex: null,
+    orvmRCtx: null,
+    orvmRTex: null,
+    lastHudKey: '',
+    guideL: null,
+    guideR: null,
+    revBars: []
+  };
+
+  function make3DVehicleMesh(w, l, h, colorHex, isTruck = false, isBrakeLit = false) {
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45, metalness: 0.2 });
+    const bodyH = isTruck ? h * 0.85 : h * 0.52;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, bodyH, l), bodyMat);
+    body.position.y = bodyH / 2 + 0.16;
+    g.add(body);
+    if (!isTruck) {
+      const cabMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.5 });
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(w * 0.84, h * 0.42, l * 0.54), cabMat);
+      cab.position.set(0, bodyH + 0.16 + h * 0.21, l * 0.04);
+      g.add(cab);
+    }
+    const tailMat = new THREE.MeshBasicMaterial({ color: isBrakeLit ? 0xff1e1e : 0x991b1b });
+    const tailL = new THREE.Mesh(new THREE.BoxGeometry(w * 0.24, 0.10, 0.06), tailMat);
+    tailL.position.set(-w * 0.30, bodyH * 0.68 + 0.16, l / 2 + 0.01);
+    const tailR = tailL.clone();
+    tailR.position.x = w * 0.30;
+    g.add(tailL, tailR);
+    const headMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const headL = new THREE.Mesh(new THREE.BoxGeometry(w * 0.22, 0.10, 0.06), headMat);
+    headL.position.set(-w * 0.30, bodyH * 0.58 + 0.16, -l / 2 - 0.01);
+    const headR = headL.clone();
+    headR.position.x = w * 0.30;
+    g.add(headL, headR);
+    return g;
+  }
+
+  function rebuildThreeRoute(route) {
+    const tc = threeCockpit;
+    if (!tc.active || !route) return;
+    while (tc.routeGroup.children.length > 0) {
+      tc.routeGroup.remove(tc.routeGroup.children[0]);
+    }
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, metalness: 0.05 });
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+    const yellowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 });
+    const greenMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+    const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
+
+    for (const leg of route.legs) {
+      for (const ar of leg.asphaltRects) {
+        const rw = Math.max(0.2, ar.x2 - ar.x1);
+        const rl = Math.max(0.2, ar.y2 - ar.y1);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(rw, rl), roadMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set((ar.x1 + ar.x2) / 2, 0.0, -(ar.y1 + ar.y2) / 2);
+        tc.routeGroup.add(m);
+      }
+
+      // Road edge lines & centerlines in leg-local space
+      const legGrp = new THREE.Group();
+      legGrp.position.set(leg.x0, 0, -leg.y0);
+      legGrp.rotation.y = -leg.heading;
+
+      const hw = leg.width / 2;
+      const edgeStart = (leg.type === 'narrow' || leg.type === 'leftjudge' || leg.type === 'rightjudge') ? 6.0 : 0;
+      const edgeEnd = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : (leg.type === 'narrow' || leg.type === 'leftjudge' || leg.type === 'rightjudge' ? leg.length - 5.0 : leg.length);
+      if (edgeEnd > edgeStart) {
+        const edgeLen = edgeEnd - edgeStart;
+        for (const sx of [-hw, hw]) {
+          const em = new THREE.Mesh(new THREE.PlaneGeometry(0.12, edgeLen), whiteMat);
+          em.rotation.x = -Math.PI / 2;
+          em.position.set(sx, 0.015, -(edgeStart + edgeLen / 2));
+          legGrp.add(em);
+        }
+      }
+      if (leg.twoLane) {
+        const cEnd = (leg.type === 'leftturn' || leg.type === 'rightturn') ? leg.approach : leg.length;
+        const cMat = leg.type === 'overtake' ? whiteMat : yellowMat;
+        for (let y = 0.5; y < cEnd - 1.5; y += 3.5) {
+          const dm = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1.6), cMat);
+          dm.rotation.x = -Math.PI / 2;
+          dm.position.set(0, 0.016, -(y + 0.8));
+          legGrp.add(dm);
+        }
+      }
+      if (leg.arrivalBox) {
+        const ab = leg.arrivalBox;
+        const bw = ab.lx2 - ab.lx1, bl = ab.ly2 - ab.ly1;
+        const bm = new THREE.Mesh(new THREE.PlaneGeometry(bw, bl), greenMat);
+        bm.rotation.x = -Math.PI / 2;
+        bm.position.set((ab.lx1 + ab.lx2) / 2, 0.018, -(ab.ly1 + ab.ly2) / 2);
+        legGrp.add(bm);
+      }
+
+      // Roadside 3D buildings & trees for depth
+      if (leg.length > 18) {
+        for (let y = 6; y < leg.length - 6; y += 12) {
+          for (const side of [-1, 1]) {
+            const bx = side * (hw + 4.5 + ((leg.idx + y) % 3) * 0.9);
+            if ((y + leg.idx) % 24 === 6) {
+              const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.8, 7), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+              trunk.position.set(bx, 0.9, -y);
+              const crown = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 6), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 }));
+              crown.position.set(bx, 2.7, -y);
+              legGrp.add(trunk, crown);
+            } else {
+              const bh = 4.2 + ((leg.idx * 7 + y) % 5) * 1.4;
+              const bMat = new THREE.MeshStandardMaterial({ color: ((leg.idx + y) % 3 === 0) ? 0x1e293b : 0x283548, roughness: 0.85 });
+              const bldg = new THREE.Mesh(new THREE.BoxGeometry(4.2, bh, 7.5), bMat);
+              bldg.position.set(bx + side * 1.4, bh / 2, -y);
+              legGrp.add(bldg);
+            }
+          }
+        }
+      }
+      tc.routeGroup.add(legGrp);
+
+      // Static obstacles (curbs, cones, parked vehicles)
+      for (const o of leg.staticObs) {
+        if (o.type === 'cone') {
+          const cm = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 10), coneMat);
+          cm.position.set(o.x, 0.275, -o.y);
+          tc.routeGroup.add(cm);
+        } else if (o.type === 'curb') {
+          const cw = Math.max(0.15, o.x2 - o.x1);
+          const cl = Math.max(0.15, o.y2 - o.y1);
+          const cm = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.22, cl), curbMat);
+          cm.position.set((o.x1 + o.x2) / 2, 0.11, -(o.y1 + o.y2) / 2);
+          tc.routeGroup.add(cm);
+        } else if (o.type === 'parked') {
+          const pw = Math.max(0.4, o.x2 - o.x1);
+          const pl = Math.max(0.4, o.y2 - o.y1);
+          const isTrk = (o.label || '').includes('Truck') || (o.label || '').includes('Tempo');
+          const vm = make3DVehicleMesh(pw, pl, isTrk ? 2.1 : 1.35, o.color || '#64748b', isTrk, false);
+          vm.position.set((o.x1 + o.x2) / 2, 0, -(o.y1 + o.y2) / 2);
+          tc.routeGroup.add(vm);
+        }
+      }
+    }
+
+    if (route.potholes) {
+      const phMat = new THREE.MeshBasicMaterial({ color: 0x050811 });
+      const phWaterMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.45 });
+      for (const ph of route.potholes) {
+        const pm = new THREE.Mesh(new THREE.CircleGeometry(ph.r, 14), phMat);
+        pm.rotation.x = -Math.PI / 2;
+        pm.position.set(ph.x, 0.014, -ph.y);
+        const wm = new THREE.Mesh(new THREE.CircleGeometry(ph.r * 0.6, 12), phWaterMat);
+        wm.rotation.x = -Math.PI / 2;
+        wm.position.set(ph.x + 0.04, 0.016, -ph.y);
+        tc.routeGroup.add(pm, wm);
+      }
+    }
+    tc.builtRouteRef = route;
+  }
+
+  function initThreeCockpit() {
+    const tc = threeCockpit;
+    tc.initialized = true;
+    if (typeof THREE === 'undefined') return false;
+    try {
+      const w = Math.max(300, cockpitCanvas.clientWidth || 600);
+      const h = Math.max(200, cockpitCanvas.clientHeight || 400);
+      tc.renderer = new THREE.WebGLRenderer({ canvas: cockpitCanvas, antialias: true, powerPreference: 'high-performance' });
+      tc.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      tc.renderer.setSize(w, h, false);
+
+      tc.scene = new THREE.Scene();
+      tc.scene.background = new THREE.Color(0x0b162a);
+      tc.scene.fog = new THREE.Fog(0x0b162a, 24, 85);
+
+      tc.camera = new THREE.PerspectiveCamera(62, w / h, 0.1, 140);
+
+      tc.scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.9));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      sun.position.set(35, 70, 30);
+      tc.scene.add(sun);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(2400, 2400),
+        new THREE.MeshStandardMaterial({ color: 0x0c1424, roughness: 1.0 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.02;
+      tc.scene.add(ground);
+
+      tc.routeGroup = new THREE.Group();
+      tc.dynGroup = new THREE.Group();
+      tc.scene.add(tc.routeGroup, tc.dynGroup);
+
+      // 3D Curvv.ev Cockpit Rig
+      tc.carRig = new THREE.Group();
+      tc.interiorGroup = new THREE.Group();
+      tc.carRig.add(tc.interiorGroup);
+      tc.scene.add(tc.carRig);
+
+      // Sculpted Curvv.ev Hood (Prismatic Silver-White + DRL edge)
+      const hoodMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.35, metalness: 0.25 });
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, 1.38), hoodMat);
+      hood.position.set(0, 0.91, -1.46);
+      hood.rotation.x = 0.06;
+      tc.interiorGroup.add(hood);
+      for (const sx of [-0.52, 0.52]) {
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 1.25), hoodMat);
+        ridge.position.set(sx, 0.95, -1.42);
+        ridge.rotation.x = 0.06;
+        tc.interiorGroup.add(ridge);
+      }
+      const drl = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.02, 0.03), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      drl.position.set(0, 0.88, -2.14);
+      tc.interiorGroup.add(drl);
+
+      // Dashboard + Copper Ambient Strip
+      const dashMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.32, 0.52), dashMat);
+      dash.position.set(0, 0.76, -0.68);
+      tc.interiorGroup.add(dash);
+      const ambientStrip = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.015, 0.02), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      ambientStrip.position.set(0, 0.88, -0.42);
+      tc.interiorGroup.add(ambientStrip);
+
+      // 10.25" Digital Instrument Cluster
+      const cCvs = document.createElement('canvas'); cCvs.width = 256; cCvs.height = 128;
+      tc.clusterCtx = cCvs.getContext('2d');
+      tc.clusterTex = new THREE.CanvasTexture(cCvs);
+      const cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.13), new THREE.MeshBasicMaterial({ map: tc.clusterTex }));
+      cluster.position.set(CAR.driverOffsetX, 0.91, -0.51);
+      cluster.rotation.x = -0.18;
+      tc.interiorGroup.add(cluster);
+
+      // 12.3" Floating Harman Infotainment Screen
+      const iCvs = document.createElement('canvas'); iCvs.width = 256; iCvs.height = 128;
+      tc.infoCtx = iCvs.getContext('2d');
+      tc.infoTex = new THREE.CanvasTexture(iCvs);
+      const infoScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: tc.infoTex }));
+      infoScreen.position.set(0.02, 0.95, -0.52);
+      infoScreen.rotation.y = 0.18;
+      tc.interiorGroup.add(infoScreen);
+
+      // 3D Curvv.ev Illuminated Steering Wheel (RHD)
+      tc.steerGroup = new THREE.Group();
+      tc.steerGroup.position.set(CAR.driverOffsetX, 0.84, -0.32);
+      tc.steerGroup.rotation.x = -0.32;
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.018, 12, 36), rimMat);
+      tc.steerGroup.add(rim);
+      const marker12 = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.04, 0.042), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      marker12.position.set(0, 0.175, 0);
+      tc.steerGroup.add(marker12);
+      const spokeH = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.032, 0.02), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      tc.steerGroup.add(spokeH);
+      const spokeV = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.16, 0.02), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      spokeV.position.set(0, -0.08, 0);
+      tc.steerGroup.add(spokeV);
+      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.03), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      hub.position.z = 0.01;
+      tc.steerGroup.add(hub);
+      const hubGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.025), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      hubGlow.position.z = 0.026;
+      tc.steerGroup.add(hubGlow);
+      tc.interiorGroup.add(tc.steerGroup);
+
+      // A-Pillars
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      for (const sx of [-0.84, 0.84]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 0.09), pillarMat);
+        pil.position.set(sx, 1.32, -0.52);
+        pil.rotation.x = -0.68;
+        tc.interiorGroup.add(pil);
+      }
+
+      // Left & Right ORVMs with live proximity screens
+      function makeORVM(side) {
+        const grp = new THREE.Group();
+        grp.position.set(side * 0.98, 1.03, -0.58);
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.08), pillarMat);
+        grp.add(housing);
+        const cvs = document.createElement('canvas'); cvs.width = 128; cvs.height = 96;
+        const ctxM = cvs.getContext('2d');
+        const texM = new THREE.CanvasTexture(cvs);
+        const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.115), new THREE.MeshBasicMaterial({ map: texM }));
+        glass.position.z = 0.042;
+        glass.rotation.y = side * -0.18;
+        grp.add(glass);
+        tc.interiorGroup.add(grp);
+        return { ctxM, texM };
+      }
+      const oL = makeORVM(-1), oR = makeORVM(1);
+      tc.orvmLCtx = oL.ctxM; tc.orvmLTex = oL.texM;
+      tc.orvmRCtx = oR.ctxM; tc.orvmRTex = oR.texM;
+
+      // Windshield Tire Reference Dots
+      tc.dotL = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      tc.dotL.position.set(-CAR.track / 2, 0.97, -1.45);
+      tc.dotR = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      tc.dotR.position.set(CAR.track / 2, 0.97, -1.45);
+      tc.interiorGroup.add(tc.dotL, tc.dotR);
+
+      // Pre-allocated 3D Tire Guide Lines
+      function makeGuideLine(colorHex) {
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(13 * 3), 3));
+        const line = new THREE.Line(geom, new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 }));
+        line.frustumCulled = false;
+        tc.scene.add(line);
+        return line;
+      }
+      tc.guideL = makeGuideLine(0x38bdf8);
+      tc.guideR = makeGuideLine(0x22c55e);
+      for (let i = 0; i < 4; i++) {
+        const bg = new THREE.BufferGeometry();
+        bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
+        const col = i === 0 ? 0xef4444 : (i === 1 ? 0xf59e0b : 0x22c55e);
+        const bl = new THREE.Line(bg, new THREE.LineBasicMaterial({ color: col }));
+        bl.frustumCulled = false;
+        bl.visible = false;
+        tc.scene.add(bl);
+        tc.revBars.push(bl);
+      }
+
+      tc.active = true;
+      return true;
+    } catch (err) {
+      console.warn('3D WebGL Cockpit unavailable, using 2D fallback:', err);
+      tc.active = false;
+      return false;
+    }
+  }
+
+  function updateThreeHudTextures() {
+    const tc = threeCockpit;
+    const spd = Math.round(Math.abs(state.actualSpeed) * 3.6);
+    const lCm = state.leftClearance !== undefined && state.leftClearance !== Infinity ? Math.round((state.leftClearance - 0.16) * 100) : null;
+    const rCm = state.rightClearance !== undefined && state.rightClearance !== Infinity ? Math.round((state.rightClearance - 0.16) * 100) : null;
+    const key = `${spd}|${state.gear}|${state.driveMode}|${state.regenLevel}|${state.commute.legIdx}|${lCm}|${rCm}`;
+    if (key === tc.lastHudKey) return;
+    tc.lastHudKey = key;
+
+    // 10.25" Instrument Cluster
+    const cc = tc.clusterCtx;
+    cc.fillStyle = '#060c1a'; cc.fillRect(0, 0, 256, 128);
+    cc.strokeStyle = '#38bdf8'; cc.lineWidth = 3; cc.strokeRect(3, 3, 250, 122);
+    cc.fillStyle = '#f59e0b'; cc.font = 'bold 14px sans-serif'; cc.fillText('CURVV.EV', 14, 24);
+    cc.fillStyle = state.gear === 'R' ? '#f43f5e' : '#22c55e';
+    cc.font = 'bold 26px sans-serif'; cc.fillText(state.gear, 212, 32);
+    cc.fillStyle = '#f8fafc'; cc.font = 'bold 44px sans-serif'; cc.textAlign = 'center';
+    cc.fillText(`${spd}`, 128, 82);
+    cc.font = 'bold 13px sans-serif'; cc.fillStyle = '#94a3b8'; cc.fillText('km/h', 128, 100);
+    cc.textAlign = 'left';
+    cc.fillStyle = '#38bdf8'; cc.font = 'bold 12px sans-serif';
+    cc.fillText(`${state.driveMode.toUpperCase()}  |  REGEN L${state.regenLevel}`, 14, 117);
+    tc.clusterTex.needsUpdate = true;
+
+    // 12.3" Infotainment
+    const ic = tc.infoCtx;
+    ic.fillStyle = '#0b1326'; ic.fillRect(0, 0, 256, 128);
+    ic.strokeStyle = '#f59e0b'; ic.lineWidth = 2; ic.strokeRect(2, 2, 252, 124);
+    ic.fillStyle = '#38bdf8'; ic.font = 'bold 13px sans-serif';
+    ic.fillText(`STAGE ${state.commute.legIdx + 1}/10`, 12, 24);
+    ic.fillStyle = '#f8fafc'; ic.font = 'bold 14px sans-serif';
+    const curLeg = state.commute.route && state.commute.route.legs[state.commute.legIdx];
+    ic.fillText(curLeg ? curLeg.label.slice(0, 26) : 'LONG DRIVE', 12, 52);
+    ic.fillStyle = '#fbbf24'; ic.font = '12px sans-serif';
+    ic.fillText(state.commute.cueText.slice(0, 32), 12, 82);
+    ic.fillStyle = '#22c55e'; ic.fillText(`DIST: ${Math.round(state.commute.dist)} / ${state.commute.totalDist}m`, 12, 110);
+    tc.infoTex.needsUpdate = true;
+
+    // ORVM mirrors
+    function drawOrvmTex(ctxM, texM, cm, sideTag) {
+      const col = cm === null ? '#22c55e' : (cm < 15 ? '#ef4444' : (cm < 35 ? '#f59e0b' : '#22c55e'));
+      ctxM.fillStyle = '#0f172a'; ctxM.fillRect(0, 0, 128, 96);
+      ctxM.strokeStyle = col; ctxM.lineWidth = 4; ctxM.strokeRect(2, 2, 124, 92);
+      ctxM.fillStyle = col; ctxM.font = 'bold 20px sans-serif'; ctxM.textAlign = 'center';
+      ctxM.fillText(cm !== null ? `M:${cm}cm` : `${sideTag}: CLR`, 64, 44);
+      const ratio = cm === null ? 0.25 : Math.max(0.15, Math.min(1, 1 - cm / 140));
+      ctxM.fillStyle = '#1e293b'; ctxM.fillRect(12, 64, 104, 18);
+      ctxM.fillStyle = col; ctxM.fillRect(12, 64, 104 * ratio, 18);
+      ctxM.textAlign = 'left';
+      texM.needsUpdate = true;
+    }
+    drawOrvmTex(tc.orvmLCtx, tc.orvmLTex, lCm, 'L');
+    drawOrvmTex(tc.orvmRCtx, tc.orvmRTex, rCm, 'R');
+  }
+
+  function renderThreeCockpit() {
+    const tc = threeCockpit;
+    if (!tc.initialized) initThreeCockpit();
+    if (!tc.active) return false;
+
+    const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
+    if (w < 10 || h < 10) return true;
+    const sizeVec = new THREE.Vector2();
+    tc.renderer.getSize(sizeVec);
+    if (Math.abs(sizeVec.x - w) > 1 || Math.abs(sizeVec.y - h) > 1) {
+      tc.renderer.setSize(w, h, false);
+      tc.camera.aspect = w / h;
+      tc.camera.updateProjectionMatrix();
+    }
+
+    const isRev = state.gear === 'R';
+    if (cockpitLabel) {
+      cockpitLabel.textContent = isRev ? '3D Rear-View Camera (Reverse Gear R)' : '3D Driver Cockpit (Curvv.ev RHD)';
+    }
+
+    const route = state.commute.route;
+    if (route && tc.builtRouteRef !== route) {
+      rebuildThreeRoute(route);
+    }
+
+    // Update dynamic traffic meshes
+    while (tc.dynGroup.children.length > 0) tc.dynGroup.remove(tc.dynGroup.children[0]);
+    if (route) {
+      for (const leg of route.legs) {
+        if (distToLeg(leg, state.x, state.y) > 65) continue;
+        if (leg.type === 'traffic') {
+          const tcPos = getCommuteTrafficPos(leg, route.trafficState[leg.idx]);
+          if (tcPos.leadActive) {
+            const p = localToWorld(-1.8, tcPos.leadY + 2.0, leg.x0, leg.y0, leg.heading);
+            const vm = make3DVehicleMesh(1.7, 4.0, 1.4, tcPos.leadStopped ? '#ef4444' : '#38bdf8', false, tcPos.leadStopped);
+            vm.position.set(p.x, 0, -p.y);
+            vm.rotation.y = -leg.heading;
+            tc.dynGroup.add(vm);
+          }
+        }
+        if (leg.type === 'overtake' || leg.type === 'traffic') {
+          const npc = route.npcState[leg.idx];
+          const onc = getCommuteOncomingPos(leg, npc);
+          if (onc.active) {
+            const p = localToWorld(1.8, onc.y + 1.8, leg.x0, leg.y0, leg.heading);
+            const vm = make3DVehicleMesh(1.56, 3.6, 1.4, '#f43f5e', false, false);
+            vm.position.set(p.x, 0, -p.y);
+            vm.rotation.y = -(leg.heading + Math.PI);
+            tc.dynGroup.add(vm);
+          }
+          if (leg.type === 'overtake') {
+            const sc = getCommuteScooterPos(leg, npc);
+            if (sc.active) {
+              const p = localToWorld(-2.85, sc.y + 0.9, leg.x0, leg.y0, leg.heading);
+              const vm = make3DVehicleMesh(0.65, 1.8, 1.15, '#eab308', false, false);
+              vm.position.set(p.x, 0, -p.y);
+              vm.rotation.y = -leg.heading;
+              tc.dynGroup.add(vm);
+            }
+          }
+        }
+      }
+    }
+
+    // Update Curvv.ev Rig & Steering Wheel
+    tc.carRig.position.set(state.x, 0, -state.y);
+    tc.carRig.rotation.y = -state.heading;
+    tc.interiorGroup.visible = !isRev;
+    tc.steerGroup.rotation.z = -state.steerDeg * Math.PI / 180;
+    tc.dotL.visible = state.showXray;
+    tc.dotR.visible = state.showXray;
+
+    // Camera placement (Driver RHD Eye vs Reverse Tailgate)
+    const jx = state.joltTimer > 0 ? Math.sin(state.joltTimer * 120) * 0.03 : 0;
+    const jy = state.joltTimer > 0 ? Math.cos(state.joltTimer * 170) * 0.03 : 0;
+    if (!isRev) {
+      const eyeW = localToWorld(CAR.driverOffsetX + jx, -0.05, state.x, state.y, state.heading);
+      const lookW = localToWorld(CAR.driverOffsetX, 14.0, state.x, state.y, state.heading);
+      tc.camera.position.set(eyeW.x, 1.32 + jy, -eyeW.y);
+      tc.camera.lookAt(lookW.x, 1.05, -lookW.y);
+    } else {
+      const eyeW = localToWorld(0, -1.95, state.x, state.y, state.heading);
+      const lookW = localToWorld(0, -12.0, state.x, state.y, state.heading);
+      tc.camera.position.set(eyeW.x, 1.18, -eyeW.y);
+      tc.camera.lookAt(lookW.x, 0.55, -lookW.y);
+    }
+
+    // 3D Tire Path Guides
+    const tireRad = steerDegToTireRad(state.steerDeg);
+    const showGuides = isRev || state.showXray;
+    tc.guideL.visible = showGuides;
+    tc.guideR.visible = showGuides;
+    for (const b of tc.revBars) b.visible = false;
+
+    if (showGuides) {
+      tc.guideL.material.color.setHex(isRev ? 0xf59e0b : 0x38bdf8);
+      tc.guideR.material.color.setHex(isRev ? 0x38bdf8 : 0x22c55e);
+      const posL = tc.guideL.geometry.attributes.position.array;
+      const posR = tc.guideR.geometry.attributes.position.array;
+      let sx = state.x, sy = state.y, shSim = state.heading;
+      const stepDt = isRev ? 0.2 : 0.25;
+      const simSpeed = isRev ? -1.5 : 2.2;
+      let barIdx = 0;
+      for (let i = 0; i <= 12; i++) {
+        const wp = getWheelPositions(sx, sy, shSim);
+        const pL = isRev ? wp.rl : wp.fl;
+        const pR = isRev ? wp.rr : wp.fr;
+        posL[i * 3] = pL.x; posL[i * 3 + 1] = 0.03; posL[i * 3 + 2] = -pL.y;
+        posR[i * 3] = pR.x; posR[i * 3 + 1] = 0.03; posR[i * 3 + 2] = -pR.y;
+        if (isRev && i > 0 && i % 3 === 0 && barIdx < tc.revBars.length) {
+          const bar = tc.revBars[barIdx++];
+          bar.visible = true;
+          const ba = bar.geometry.attributes.position.array;
+          ba[0] = pL.x; ba[1] = 0.035; ba[2] = -pL.y;
+          ba[3] = pR.x; ba[4] = 0.035; ba[5] = -pR.y;
+          bar.geometry.attributes.position.needsUpdate = true;
+        }
+        const rx = sx - Math.sin(shSim) * REAR_TO_CENTER;
+        const ry = sy - Math.cos(shSim) * REAR_TO_CENTER;
+        const dH = (simSpeed / CAR.wheelbase) * Math.tan(tireRad) * stepDt;
+        const midH = shSim + dH * 0.5;
+        const nRx = rx + simSpeed * Math.sin(midH) * stepDt;
+        const nRy = ry + simSpeed * Math.cos(midH) * stepDt;
+        shSim += dH;
+        sx = nRx + Math.sin(shSim) * REAR_TO_CENTER;
+        sy = nRy + Math.cos(shSim) * REAR_TO_CENTER;
+      }
+      tc.guideL.geometry.attributes.position.needsUpdate = true;
+      tc.guideR.geometry.attributes.position.needsUpdate = true;
+    }
+
+    updateThreeHudTextures();
+    tc.renderer.render(tc.scene, tc.camera);
+    return true;
+  }
+
+  // === RENDER COCKPIT (3D WEBGL PRIMARY + 2D FALLBACK) ===
   function renderCockpit() {
+    if (renderThreeCockpit()) return;
+    if (!cockCtx) cockCtx = cockpitCanvas.getContext('2d');
     const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
     if (w < 10 || h < 10) return;
     const dpr = window.devicePixelRatio || 1;
@@ -3512,6 +4198,38 @@
       resetScenario(false);
     };
   }
+  function jumpToStage(stageIdx) {
+    const c = state.commute;
+    if (!c.route || !c.route.legs[stageIdx]) return;
+    const leg = c.route.legs[stageIdx];
+    const wpIdx = c.route.waypoints.findIndex(w => w.legIdx === stageIdx);
+    const startLx = (leg.type === 'narrow' || leg.type === 'leftjudge' || leg.type === 'rightjudge') ? 0.0 : -1.8;
+    const pos = localToWorld(startLx, 2.0, leg.x0, leg.y0, leg.heading);
+    state.x = pos.x;
+    state.y = pos.y;
+    state.heading = leg.heading;
+    state.gear = 'D';
+    state.steerDeg = 0;
+    state.moving = false;
+    state.actualSpeed = 0;
+    state.collision = null;
+    state.trails = { fl: [], fr: [], rl: [], rr: [] };
+    c.complete = false;
+    c.completeWait = 0;
+    c.legIdx = stageIdx;
+    c.wpIdx = wpIdx >= 0 ? wpIdx : 0;
+    c.dist = c.route.waypoints[c.wpIdx] ? c.route.waypoints[c.wpIdx].cumDist : 0;
+    updateWheelUI();
+    updateGearUI();
+    updateMoveUI();
+    updateCommuteProgress(0);
+    updateCoach();
+  }
+  if (stageSelect) {
+    stageSelect.onchange = () => {
+      jumpToStage(parseInt(stageSelect.value, 10) || 0);
+    };
+  }
 
   // === IPAD / ANDROID GYROSCOPE & ACCELEROMETER TILT STEERING ===
   const btnTilt = document.getElementById('btnTilt');
@@ -3742,6 +4460,7 @@
     const dpr = window.devicePixelRatio || 1;
     [topCanvas, cockpitCanvas].forEach((cvs) => {
       if (!cvs) return;
+      if (cvs === cockpitCanvas && typeof THREE !== 'undefined') return;
       const w = cvs.clientWidth, h = cvs.clientHeight;
       if (w >= 10 && h >= 10) {
         const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
