@@ -32,26 +32,29 @@
   }
   /* Top Bar */
   .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    padding: 6px 10px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    padding: 5px 10px; min-height: 40px;
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
     z-index: 10;
   }
     .brand {
       font-weight: 700; font-size: 13px; color: var(--accent); margin-right: 4px;
-      white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0;
     }
     .role-switch {
       display: flex; gap: 3px; background: #0f172a; padding: 2px; border-radius: 9px; border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .role-btn {
       padding: 5px 9px; font-size: 11px; border: none; border-radius: 7px; background: transparent; color: var(--muted);
+      white-space: nowrap;
     }
     .role-btn.active { background: var(--green); color: #052e16; }
     .role-btn.tutor.active { background: #a855f7; color: #faf5ff; }
     .coach.tutor-banner { background: #2e1065; border-color: #7e22ce; color: #f3e8ff; }
     .controls.tutor-locked { opacity: 0.72; }
   .modes {
-    display: flex; gap: 4px; flex-wrap: wrap; flex: 1; touch-action: pan-x;
+    display: flex; gap: 4px; flex-wrap: nowrap; flex: 1; min-width: 0; overflow: hidden;
   }
   button {
     background: var(--panel); color: var(--text); border: 1px solid var(--border);
@@ -65,7 +68,11 @@
   button.good { background: #14532d; border-color: var(--green); color: #bbf7d0; }
 
   .toggles {
-    display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
+    display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;
+  }
+  .toggles button, .toggles .toggle-link { white-space: nowrap; }
+  .topbar-quick {
+    display: none; gap: 4px; align-items: center; margin-left: auto; flex-shrink: 0;
   }
   .toggle-link {
     display: inline-flex; align-items: center; text-decoration: none;
@@ -81,8 +88,8 @@
   /* Coach Banner */
   .coach {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 12px; background: #172554; border-bottom: 1px solid #1e40af;
-    font-size: 12px; line-height: 1.3; min-height: 32px;
+    padding: 4px 10px; background: #172554; border-bottom: 1px solid #1e40af;
+    font-size: 12px; line-height: 1.3; min-height: 28px;
   }
   .coach.alert { background: #450a0a; border-color: #991b1b; color: #fecaca; }
   .coach.success { background: #052e16; border-color: #166534; color: #bbf7d0; }
@@ -91,10 +98,12 @@
 
   /* KA-41 ADTT & City Commute Sub-Bar */
   .ka41-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    padding: 5px 12px; background: #0b1220; border-bottom: 1px solid var(--border);
-    font-size: 11px; touch-action: pan-x;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    padding: 3px 8px; min-height: 28px; background: #0b1220; border-bottom: 1px solid var(--border);
+    font-size: 11px; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none;
   }
+  .ka41-bar::-webkit-scrollbar { display: none; }
+  .ka41-bar > * { flex-shrink: 0; }
   .ka41-stage-btn {
     padding: 4px 9px; font-size: 11px; border-radius: 7px;
     background: var(--panel); color: var(--muted); border: 1px solid var(--border);
@@ -114,6 +123,29 @@
     flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 2px;
     background: var(--border); min-height: 0; position: relative;
   }
+  .viewports.vp-top {
+    grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr);
+  }
+  .viewports.vp-top #cockpitBox { display: none; }
+  .viewports.vp-seat {
+    grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr);
+  }
+  .viewports.vp-seat #topBox { display: none; }
+  .viewports.vp-split {
+    grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr);
+  }
+  .vp-switch {
+    position: absolute; top: 6px; right: 6px; z-index: 20;
+    display: flex; gap: 2px; padding: 2px;
+    background: rgba(8, 13, 26, 0.78); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .vp-sw-btn {
+    padding: 3px 8px; font-size: 10px; font-weight: 700;
+    border: none; border-radius: 6px; background: transparent; color: var(--muted);
+    line-height: 1.2;
+  }
+  .vp-sw-btn.active { background: var(--accent); color: #082f49; }
   .vp-box {
     position: relative; background: #0b1120; overflow: hidden; min-height: 0;
   }
@@ -137,42 +169,42 @@
   /* Controls Deck */
   .controls {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 12px; padding-bottom: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 4px 12px; padding-bottom: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom));
     background: var(--panel-2); border-top: 1px solid var(--border);
-    min-height: 138px;
+    min-height: 145px;
   }
   .ctrl-left, .ctrl-right {
-    display: flex; flex-direction: column; gap: 6px; min-width: 120px;
+    display: flex; flex-direction: column; gap: 5px; min-width: 120px;
   }
   .ctrl-row { display: flex; gap: 6px; align-items: center; }
   .pedal {
-    padding: 14px 16px; font-size: 14px; font-weight: 700; border-radius: 12px;
+    padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: 12px;
     background: #1e293b; border: 2px solid var(--accent); color: var(--accent);
     text-align: center; min-width: 105px;
   }
   .pedal.pressed { background: var(--accent); color: #082f49; }
 
   .wheel-wrap {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
   .wheel-stage {
-    position: relative; width: 108px; height: 108px;
+    position: relative; width: 92px; height: 92px;
     display: flex; align-items: center; justify-content: center;
     touch-action: none; cursor: grab;
   }
   .wheel-stage:active { cursor: grabbing; }
   .wheel-svg {
-    width: 104px; height: 104px;
+    width: 88px; height: 88px;
     filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
     pointer-events: none;
   }
   .steer-readout {
-    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15;
     color: var(--text); text-align: center;
   }
-  .steer-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steer-sub { font-size: 10.5px; line-height: 1.15; color: var(--muted); font-variant-numeric: tabular-nums; }
   .steer-meter {
-    position: relative; width: 196px; height: 14px; background: #0f172a;
+    position: relative; width: 196px; height: 10px; background: #0f172a;
     border: 1px solid var(--border); border-radius: 7px; overflow: hidden;
   }
   .steer-meter-center {
@@ -191,76 +223,99 @@
 
   /* Responsive for iPad / Tablets (Portrait 768-834px & Landscape 1024-1180px) */
   @media (max-width: 1180px) {
-    .modes {
-      order: 3;
-      flex: 1 0 100%;
-      width: 100%;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .modes::-webkit-scrollbar { display: none; }
-    .modes button { white-space: nowrap; flex-shrink: 0; }
+    .topbar { flex-wrap: nowrap; padding: 4px 8px; gap: 6px; min-height: 40px; }
+    .modes { display: none; }
+    .role-btn { padding: 4px 7px; font-size: 11px; }
+    .toggles { margin-left: auto; flex-wrap: nowrap; gap: 3px; }
+    .toggles button, .toggles .toggle-link { padding: 4px 7px; font-size: 11px; }
     .ka41-bar {
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x;
       scrollbar-width: none;
+      min-height: 28px;
+      padding: 3px 8px;
+      gap: 6px;
     }
     .ka41-bar::-webkit-scrollbar { display: none; }
-    #commuteBar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   }
 
   /* Stack Viewports Vertically on iPad Portrait */
   @media (orientation: portrait) and (max-width: 900px) {
-    .viewports { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    .viewports.vp-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   }
 
   /* Responsive for Portrait Phones (Android / iPhone) */
   @media (max-width: 760px) {
-    .topbar { padding: 4px 6px; gap: 4px; flex-wrap: wrap; }
-    .brand { display: none; }
-    .modes {
-      order: 3; flex: 1 0 100%; flex-wrap: nowrap;
-      overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
-      scrollbar-width: none; padding-bottom: 2px;
+    .topbar { padding: 4px 8px; gap: 6px; flex-wrap: nowrap; min-height: 38px; }
+    .brand { display: flex; margin-right: 0; }
+    .brand-badge { display: none; }
+    .role-long { display: none; }
+    .role-btn { padding: 4px 8px; font-size: 11px; }
+    .topbar-quick { display: flex; }
+    .topbar-quick button { padding: 4px 8px; font-size: 12px; line-height: 1.1; min-width: 30px; }
+    #settingsDrawer {
+      position: fixed; top: 42px; right: 8px; z-index: 100;
+      display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      width: min(260px, calc(100vw - 16px));
+      margin-left: 0;
     }
-    .modes::-webkit-scrollbar { display: none; }
-    .modes button { white-space: nowrap; flex-shrink: 0; padding: 4px 8px; font-size: 11px; }
-    .toggles { margin-left: auto; gap: 3px; }
-    .toggles button, .toggles .toggle-link { padding: 4px 6px; font-size: 10px; }
-    .coach { padding: 4px 8px; font-size: 11px; min-height: 24px; }
-    .ka41-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; padding: 4px 6px; gap: 4px; }
+    #settingsDrawer.open { display: grid; }
+    #settingsDrawer button, #settingsDrawer .toggle-link {
+      padding: 6px 8px; font-size: 11px; justify-content: center; text-align: center;
+    }
+    .coach { padding: 3px 8px; font-size: 11px; min-height: 24px; gap: 6px; }
+    #coachText {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .coach.expanded #coachText {
+      display: block; -webkit-line-clamp: unset; overflow: visible;
+    }
+    .ka41-bar {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+      padding: 3px 8px; gap: 6px; min-height: 28px;
+    }
     .ka41-stage-btn { white-space: nowrap; flex-shrink: 0; }
-    #commuteBar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
-    .viewports { grid-template-columns: 1fr; grid-template-rows: 1.15fr 0.85fr; min-height: 220px; }
-    .vp-label, .vp-sub { font-size: 10px; padding: 2px 5px; }
-    .controls { padding: 4px 6px; padding-bottom: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); min-height: 108px; gap: 4px; }
-    .ctrl-left { min-width: 0; flex: 1 1 0; max-width: 132px; gap: 3px; }
-    .ctrl-left .ctrl-row { gap: 3px; flex-wrap: nowrap; }
-    .ctrl-right { min-width: 68px; flex: 0 0 auto; gap: 3px; }
-    #btnGearD, #btnGearR, #btnSpeedDown, #btnSpeedUp { padding: 4px 5px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
-    #speedReadout { min-width: 40px !important; font-size: 10px !important; }
-    #steerSpeedSlider { width: 44px !important; }
-    #steerSpeedVal { min-width: 28px !important; font-size: 9px !important; }
-    .ctrl-left .ctrl-row span { font-size: 9px !important; }
-    .ev-controls { flex-direction: column; align-items: stretch; gap: 3px; width: 100%; }
-    .ev-btn { padding: 3px 5px; font-size: 9.5px; line-height: 1.15; text-align: center; }
-    .kb-hint { display: none; }
-    .wheel-wrap { flex: 0 0 auto; min-width: 0; }
+    .ld-label { display: none; }
+    #stageSelect { max-width: 155px !important; font-size: 10px !important; padding: 2px 5px !important; }
+    #commuteBar button, #commuteBar .adtt-badge, #commuteProg, #commuteCue {
+      font-size: 10px !important; padding: 2px 6px !important;
+    }
+    .viewports.vp-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    .vp-sub { display: none; }
+    .vp-label {
+      font-size: 9px; padding: 2px 6px; top: 6px; left: 6px;
+      max-width: calc(100% - 135px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .controls {
+      padding: 4px 6px; padding-bottom: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom));
+      min-height: 112px; gap: 4px;
+    }
+    .ctrl-left { min-width: 0; flex: 1 1 0; max-width: 116px; gap: 4px; }
+    .ctrl-left .ctrl-row { gap: 4px; flex-wrap: nowrap; }
+    .ctrl-right { min-width: 0; flex: 1 1 0; max-width: 124px; gap: 4px; align-items: flex-end; }
+    .steer-speed-row, .steer-ticks, .kb-hint, #tireAngleText, .steer-dot, .gear-long, .spd-long { display: none !important; }
+    #btnGearD, #btnGearR, #btnSpeedDown, #btnSpeedUp {
+      padding: 5px 8px; font-size: 11px; min-height: 28px; white-space: nowrap; flex-shrink: 0;
+    }
+    #speedReadout { min-width: 42px !important; font-size: 10px !important; }
+    .ev-controls { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 3px; width: auto; }
+    .ev-btn { padding: 3px 5px; font-size: 9.5px; line-height: 1.1; text-align: center; white-space: nowrap; }
+    .wheel-wrap { flex: 0 0 auto; min-width: 0; gap: 2px; }
     .wheel-wrap .ctrl-row { gap: 4px !important; }
     #btnStepL, #btnStepR { padding: 4px 5px; font-size: 10px; white-space: nowrap; }
-    .wheel-stage { width: 68px; height: 68px; }
-    .wheel-svg { width: 64px; height: 64px; }
-    .steer-meter, .steer-ticks { width: 124px; }
-    .steer-ticks { font-size: 8px; }
-    .steer-readout { font-size: 10px; }
-    .steer-sub { font-size: 9px; }
-    .pedal { padding: 8px 6px; font-size: 11px; min-width: 68px; }
+    .wheel-stage { width: 74px; height: 74px; }
+    .wheel-svg { width: 70px; height: 70px; }
+    .steer-meter { width: 124px; height: 6px; }
+    .steer-readout { font-size: 9.5px; line-height: 1.15; white-space: nowrap; }
+    .steer-sub { font-size: 9.5px; line-height: 1.15; }
+    .pedal {
+      min-height: 44px; padding: 6px 10px; font-size: 11px; line-height: 1.1;
+      min-width: 78px; width: 100%; max-width: 116px;
+    }
     button { padding: 4px 7px; font-size: 11px; }
   }
 </style>
@@ -271,16 +326,20 @@
   <div class="topbar">
     <div class="brand" style="display:flex;align-items:center;gap:6px;">
       <span style="color:#f59e0b;letter-spacing:0.6px;">CURVV.EV</span>
-      <span style="font-size:10px;padding:2px 6px;border-radius:5px;background:#1e293b;border:1px solid #334155;color:#38bdf8;">55 kWh RHD</span>
+      <span class="brand-badge" style="font-size:10px;padding:2px 6px;border-radius:5px;background:#1e293b;border:1px solid #334155;color:#38bdf8;">55 kWh RHD</span>
     </div>
     <div class="role-switch" title="Switch between automated Tutor demo and manual Driver control">
-      <button id="btnRoleTutor" class="role-btn tutor">Tutor (Auto)</button>
-      <button id="btnRoleDriver" class="role-btn active">Driver (You)</button>
+      <button id="btnRoleTutor" class="role-btn tutor">Tutor<span class="role-long"> (Auto)</span></button>
+      <button id="btnRoleDriver" class="role-btn active">Drive<span class="role-long">r (You)</span></button>
     </div>
     <div class="modes" style="align-items:center;padding-left:4px;">
-      <span style="font-size:11px;color:#cbd5e1;font-weight:600;white-space:nowrap;">10-Stage Long Drive: Warmup &rarr; Left/Right Turns &rarr; Judgment &rarr; Lane Change &rarr; Narrow Bazaar &rarr; Traffic &rarr; U-Turn &rarr; Reverse Bay</span>
+      <span style="font-size:11px;color:#cbd5e1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">10-Stage Long Drive: Warmup &rarr; Left/Right Turns &rarr; Judgment &rarr; Lane Change &rarr; Narrow Bazaar &rarr; Traffic &rarr; U-Turn &rarr; Reverse Bay</span>
     </div>
-    <div class="toggles">
+    <div id="topbarQuick" class="topbar-quick">
+      <button id="btnResetQuick" class="warn" title="Reset stage">&#8635;</button>
+      <button id="btnMenu" title="Settings &amp; Guides" aria-expanded="false">&#9881;</button>
+    </div>
+    <div id="settingsDrawer" class="toggles">
       <a href="notes.html" class="toggle-link" title="Open EV Driving Notes">Guide</a>
       <button id="btnTilt" title="Use iPad/Android gyro &amp; accelerometer to steer by tilting">Tilt Steer</button>
       <button id="btnArcs" class="active">Arcs</button>
@@ -298,7 +357,7 @@
 
   <!-- Long Drive Sub-Bar -->
   <div id="commuteBar" class="ka41-bar" style="display:flex;">
-    <span style="font-weight:700;color:#f59e0b;margin-right:2px;white-space:nowrap;">LONG DRIVE:</span>
+    <span class="ld-label" style="font-weight:700;color:#f59e0b;margin-right:2px;white-space:nowrap;">LONG DRIVE:</span>
     <select id="stageSelect" title="Jump directly to any stage in the Long Drive" style="background:#1e293b;color:#f1f5f9;border:1px solid #334155;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:600;max-width:210px;">
       <option value="0">1/10. Departure &amp; Steering Warmup</option>
       <option value="1">2/10. Left-Side Judgment</option>
@@ -311,22 +370,27 @@
       <option value="8">9/10. Median U-Turn</option>
       <option value="9">10/10. Reverse Bay Parking</option>
     </select>
+    <button id="btnUndo" class="warn" title="Rewind 3 seconds to correct a mistake (Shortcut: Z)" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">&#8617; Undo (-3s)</button>
     <span id="commuteProg" style="font-variant-numeric:tabular-nums;font-weight:700;color:#f1f5f9;white-space:nowrap;">Dist: 0 / 510m &bull; Stage 1/10</span>
     <span id="commuteCue" style="padding:3px 9px;border-radius:7px;background:#1e293b;border:1px solid #334155;color:#fbbf24;font-weight:600;white-space:nowrap;">NEXT: ...</span>
     <span id="commuteScore" class="adtt-badge">Hits: 0 | Opp: 0 | Potholes: 0</span>
     <button id="btnTrafficLevel" class="ka41-stage-btn active" title="Adjust live traffic density" style="white-space:nowrap;flex-shrink:0;">Traffic: Normal</button>
-    <button id="btnUndo" class="warn" title="Rewind 3 seconds to correct a mistake (Shortcut: Z)" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">&#8617; Undo (-3s)</button>
     <button id="btnNewRoute" class="good" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">Restart Drive</button>
   </div>
 
   <!-- Split Viewports -->
-  <div class="viewports">
-    <div class="vp-box">
+  <div class="viewports vp-split" id="viewports">
+    <div id="vpSwitch" class="vp-switch" role="group" aria-label="Viewport layout">
+      <button type="button" class="vp-sw-btn" data-vp="top">Top</button>
+      <button type="button" class="vp-sw-btn" data-vp="seat">3D</button>
+      <button type="button" class="vp-sw-btn active" data-vp="split">Split</button>
+    </div>
+    <div class="vp-box" id="topBox">
       <canvas id="topCanvas"></canvas>
       <div class="vp-label">Top-Down View (Curvv.ev 4.31m &times; 1.81m)</div>
       <div class="vp-sub">Cyan = Front tires &bull; Amber = Inner rear cut-in &bull; Dashed = Bumper swing</div>
     </div>
-    <div class="vp-box">
+    <div class="vp-box" id="cockpitBox">
       <canvas id="cockpitCanvas"></canvas>
       <div class="vp-label" id="cockpitLabel">3D Driver Cockpit (Curvv.ev RHD)</div>
       <div class="vp-sub" id="cockpitSub">3D WebGL Cockpit &bull; Blue = Left tire &bull; Green = Right tire</div>
@@ -337,15 +401,15 @@
   <div class="controls" id="controlsDeck">
     <div class="ctrl-left">
       <div class="ctrl-row">
-        <button id="btnGearD" class="active">D (Fwd)</button>
-        <button id="btnGearR">R (Rev)</button>
+        <button id="btnGearD" class="active">D<span class="gear-long"> (Fwd)</span></button>
+        <button id="btnGearR">R<span class="gear-long"> (Rev)</span></button>
       </div>
       <div class="ctrl-row">
-        <button id="btnSpeedDown">- Spd</button>
+        <button id="btnSpeedDown">-<span class="spd-long"> Spd</span></button>
         <span id="speedReadout" style="font-size:11px;font-weight:700;min-width:52px;text-align:center;">6 km/h</span>
-        <button id="btnSpeedUp">+ Spd</button>
+        <button id="btnSpeedUp">+<span class="spd-long"> Spd</span></button>
       </div>
-      <div class="ctrl-row" style="gap:4px;">
+      <div class="ctrl-row steer-speed-row" style="gap:4px;">
         <span style="font-size:10px;color:var(--muted);white-space:nowrap;">Steer Spd</span>
         <input id="steerSpeedSlider" type="range" min="120" max="720" step="60" value="300" style="width:72px;accent-color:#38bdf8;" />
         <span id="steerSpeedVal" style="font-size:10px;color:var(--accent);min-width:34px;">300&deg;/s</span>
@@ -383,7 +447,7 @@
         <span>1.5L</span><span>1.0L</span><span>0.5L</span><span>0°</span><span>0.5R</span><span>1.0R</span><span>1.5R</span>
       </div>
       <div class="steer-readout" id="steerReadout">0&deg; Center (0.00 turn)</div>
-      <div class="steer-sub" id="wheelAngleSub"><span id="tireAngleText">Front Tires: 0.0&deg;</span> &bull; <a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;-webkit-touch-callout:none;">Tap to Center</a></div>
+      <div class="steer-sub" id="wheelAngleSub"><span id="tireAngleText">Front Tires: 0.0&deg;</span><span class="steer-dot"> &bull; </span><a href="#" id="centerLink" style="color:#38bdf8;text-decoration:none;-webkit-touch-callout:none;">Tap to Center</a></div>
     </div>
 
     <div class="ctrl-right" style="align-items:flex-end;">
@@ -3874,12 +3938,11 @@
   }
 
   function renderThreeCockpit() {
+    const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
+    if (w < 10 || h < 10) return true;
     const tc = threeCockpit;
     if (!tc.initialized) initThreeCockpit();
     if (!tc.active) return false;
-
-    const w = cockpitCanvas.clientWidth, h = cockpitCanvas.clientHeight;
-    if (w < 10 || h < 10) return true;
     const sizeVec = new THREE.Vector2();
     tc.renderer.getSize(sizeVec);
     if (Math.abs(sizeVec.x - w) > 1 || Math.abs(sizeVec.y - h) > 1) {
@@ -4639,7 +4702,11 @@
     const turns = (absDeg / 360).toFixed(2);
     const dir = state.steerDeg < -2 ? 'Left' : (state.steerDeg > 2 ? 'Right' : 'Center');
     const lockTag = absDeg >= 538 ? ' [FULL LOCK 1.5]' : '';
-    steerReadout.textContent = `${absDeg}° ${dir} (${turns} / 1.50 turn)${lockTag}`;
+    if (window.innerWidth <= 760) {
+      steerReadout.textContent = `${absDeg}° ${dir} (${turns}t)${absDeg >= 538 ? ' LOCK' : ''}`;
+    } else {
+      steerReadout.textContent = `${absDeg}° ${dir} (${turns} / 1.50 turn)${lockTag}`;
+    }
     const tireDeg = (Math.abs(steerDegToTireRad(state.steerDeg)) * 180 / Math.PI).toFixed(1);
     if (tireAngleText) {
       tireAngleText.textContent = `Front Tires: ${tireDeg}°${dir === 'Center' ? '' : ' ' + dir[0]}`;
@@ -4926,19 +4993,24 @@
   window.addEventListener('orientationchange', () => { tiltCtrl.zero = null; tiltCtrl.lastRawOrient = null; });
 
   function updateEvUI() {
+    const compactEv = window.innerWidth <= 760;
     if (btnDriveMode) {
-      const modeLabels = { eco: 'Mode: Eco', city: 'Mode: City', sport: 'Mode: Sport' };
-      btnDriveMode.textContent = modeLabels[state.driveMode] || 'Mode: City';
+      const modeLabels = compactEv
+        ? { eco: 'Eco', city: 'City', sport: 'Sport' }
+        : { eco: 'Mode: Eco', city: 'Mode: City', sport: 'Mode: Sport' };
+      btnDriveMode.textContent = modeLabels[state.driveMode] || (compactEv ? 'City' : 'Mode: City');
       btnDriveMode.classList.toggle('good', state.driveMode === 'eco');
       btnDriveMode.classList.toggle('active', state.driveMode === 'city');
       btnDriveMode.classList.toggle('warn', state.driveMode === 'sport');
     }
     if (btnRegen) {
-      btnRegen.textContent = `Regen: L${state.regenLevel}`;
+      btnRegen.textContent = compactEv ? `L${state.regenLevel}` : `Regen: L${state.regenLevel}`;
       btnRegen.classList.toggle('active', state.regenLevel > 0);
     }
     if (btnAutoHold) {
-      btnAutoHold.textContent = `Auto Hold: ${state.autoHold ? 'ON' : 'OFF'}`;
+      btnAutoHold.textContent = compactEv
+        ? (state.autoHold ? 'Hold' : 'Hold:Off')
+        : `Auto Hold: ${state.autoHold ? 'ON' : 'OFF'}`;
       btnAutoHold.classList.toggle('good', state.autoHold);
     }
   }
@@ -5027,12 +5099,81 @@
   });
   window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
+  // === RESPONSIVE TOPBAR DRAWER, COACH EXPAND & VIEWPORT SWITCHER ===
+  const settingsDrawer = document.getElementById('settingsDrawer');
+  const btnMenu = document.getElementById('btnMenu');
+  const btnResetQuick = document.getElementById('btnResetQuick');
+  const viewportsEl = document.getElementById('viewports');
+  const vpSwitchBtns = document.querySelectorAll('#vpSwitch .vp-sw-btn');
+  let vpMode = window.innerWidth <= 760 ? 'top' : 'split';
+
+  function closeSettingsDrawer() {
+    if (!settingsDrawer) return;
+    settingsDrawer.classList.remove('open');
+    if (btnMenu) btnMenu.setAttribute('aria-expanded', 'false');
+  }
+  if (btnMenu && settingsDrawer) {
+    btnMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !settingsDrawer.classList.contains('open');
+      settingsDrawer.classList.toggle('open', willOpen);
+      btnMenu.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (settingsDrawer.classList.contains('open') && !settingsDrawer.contains(e.target) && e.target !== btnMenu) {
+        closeSettingsDrawer();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSettingsDrawer();
+    });
+  }
+  if (btnResetQuick) {
+    btnResetQuick.addEventListener('click', () => {
+      closeSettingsDrawer();
+      resetScenario(false);
+    });
+  }
+  if (coachBar) {
+    coachBar.addEventListener('click', () => {
+      if (window.innerWidth <= 760) coachBar.classList.toggle('expanded');
+    });
+  }
+
+  function setViewportMode(mode) {
+    if (mode !== 'top' && mode !== 'seat' && mode !== 'split') mode = 'split';
+    vpMode = mode;
+    if (viewportsEl) {
+      viewportsEl.classList.remove('vp-top', 'vp-seat', 'vp-split');
+      viewportsEl.classList.add('vp-' + mode);
+    }
+    vpSwitchBtns.forEach((b) => {
+      b.classList.toggle('active', b.dataset.vp === mode);
+    });
+    resizeCanvases();
+  }
+  vpSwitchBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setViewportMode(btn.dataset.vp);
+    });
+  });
+
   // === VIEWPORT HEIGHT & CANVAS RESIZE ===
   function resizeCanvases() {
     const dpr = window.devicePixelRatio || 1;
     [topCanvas, cockpitCanvas].forEach((cvs) => {
       if (!cvs) return;
-      if (cvs === cockpitCanvas && typeof THREE !== 'undefined') return;
+      if (cvs === cockpitCanvas && typeof THREE !== 'undefined') {
+        if (threeCockpit && threeCockpit.initialized && threeCockpit.active && threeCockpit.renderer) {
+          const cw = cvs.clientWidth, ch = cvs.clientHeight;
+          if (cw >= 10 && ch >= 10) {
+            threeCockpit.renderer.setSize(cw, ch, false);
+            threeCockpit.camera.aspect = cw / ch;
+            threeCockpit.camera.updateProjectionMatrix();
+          }
+        }
+        return;
+      }
       const w = cvs.clientWidth, h = cvs.clientHeight;
       if (w >= 10 && h >= 10) {
         const bw = Math.floor(w * dpr), bh = Math.floor(h * dpr);
@@ -5045,8 +5186,12 @@
   }
   function setAppHeight() {
     document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+    if (window.innerWidth > 760) closeSettingsDrawer();
+    updateEvUI();
+    updateWheelUI();
     resizeCanvases();
   }
+  setViewportMode(vpMode);
   setAppHeight();
   window.addEventListener('resize', setAppHeight);
   window.addEventListener('orientationchange', () => {
